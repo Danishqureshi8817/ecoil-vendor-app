@@ -38,14 +38,15 @@ import { RFValue } from 'react-native-responsive-fontsize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Container } from '@/components/global/Container';
 import AppBar from '@/components/global/AppBar';
+import { useTranslation } from '@/i18n/useTranslation';
 import { CollectionFormChallanIcon, CollectionFormDrumIcon, CollectionFormOilIcon, CollectionTypeDrumIcon, CollectionTypeNormalIcon, CollectionTypeOilIcon, UploadIcon } from '@/components/icon/icon';
 
 const COLLECTION_REQUEST_FORM_IMG = require('@/assets/images/CollectionRequestForm.png');
 
 const requestTypes = [
-  { id: 'normal' as const, label: 'Normal', subtitle: 'Oil Pickup & Drum Drop' },
-  { id: 'oil' as const, label: 'Oil Pickup Only', subtitle: '' },
-  { id: 'drum' as const, label: 'Drum Drop Only', subtitle: '' },
+  { id: 'normal' as const, labelKey: 'collectForm.typeNormal', subtitleKey: 'collectForm.typeNormalSub' },
+  { id: 'oil' as const, labelKey: 'collectForm.typeOil', subtitleKey: '' },
+  { id: 'drum' as const, labelKey: 'collectForm.typeDrum', subtitleKey: '' },
 ];
 
 function toChallanFile(
@@ -62,6 +63,7 @@ function toChallanFile(
 }
 
 export default function CollectRequestScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
 
   // Custom styled inputs state
@@ -83,8 +85,8 @@ export default function CollectRequestScreen() {
   const submitMutation = useMutation({
     mutationFn: vendorService.submitCollection,
     onSuccess: async () => {
-      toastSuccess('Collection request submitted');
-      setSuccess('Collection request submitted successfully.');
+      toastSuccess(t('collectForm.submittedToast'));
+      setSuccess(t('collectForm.submittedSuccess'));
       await queryClient.invalidateQueries({
         queryKey: [vendorService.queryKeys.collectionRequests],
       });
@@ -101,7 +103,7 @@ export default function CollectRequestScreen() {
       setTimeout(() => navigate(StackNav.CollectRequestList), 1200);
     },
     onError: (err: unknown) => {
-      setError(getApiErrorMessage(err, 'Could not submit request'));
+      setError(getApiErrorMessage(err, t('collectForm.submitFailed')));
       setSuccess('');
     },
   });
@@ -125,24 +127,24 @@ export default function CollectRequestScreen() {
       });
 
       if (localCopy.status === 'error') {
-        setError(localCopy.copyError ?? 'Could not copy selected file');
+        setError(localCopy.copyError ?? t('collectForm.copyFailed'));
         return;
       }
 
       const file = toChallanFile(picked, localCopy.localUri);
       if (!file) {
-        setError('Could not read selected file');
+        setError(t('collectForm.readFailed'));
         return;
       }
       setChallanFile(file);
       setChallanFileName(file.name);
       setError('');
-      toastSuccess('Challan file selected');
+      toastSuccess(t('collectForm.challanSelected'));
     } catch (err: unknown) {
       if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
         return;
       }
-      setError(getApiErrorMessage(err, 'Could not select challan file'));
+      setError(getApiErrorMessage(err, t('collectForm.selectChallanFailed')));
     }
   };
 
@@ -159,24 +161,24 @@ export default function CollectRequestScreen() {
 
     if (showPickupFields) {
       if (!enteredDrumsQty || !Number.isFinite(drums) || drums <= 0) {
-        setError('Enter a valid filled drums quantity');
+        setError(t('collectForm.invalidFilledDrums'));
         return;
       }
       if (!enteredVolume || !Number.isFinite(volume) || volume <= 0) {
-        setError('Enter a valid oil quantity (kg)');
+        setError(t('collectForm.invalidOil'));
         return;
       }
     }
 
     if (showDropFields) {
       if (!emptyDrumsQty || !Number.isFinite(emptyDrums) || emptyDrums <= 0) {
-        setError('Enter a valid drums quantity to drop');
+        setError(t('collectForm.invalidDropDrums'));
         return;
       }
     }
 
     if (challanRequired === 'yes' && !challanFile) {
-      setError('Please select a delivery challan file');
+      setError(t('collectForm.selectChallanFile'));
       return;
     }
 
@@ -198,7 +200,7 @@ export default function CollectRequestScreen() {
 
   return (
     <Container fullScreen statusBarStyle="light-content">
-      <AppBar title="Collection Requests Entry" leading="close" />
+      <AppBar title={t('collectForm.title')} leading="close" />
 
       <ScrollView
         style={screen.pageBg}
@@ -238,7 +240,7 @@ export default function CollectRequestScreen() {
         {/* Request Type Selection */}
         <View style={styles.sectionHeader}>
           <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.sectionTitle}>
-            Request Type
+            {t('collectForm.requestType')}
           </CustomText>
         </View>
 
@@ -272,7 +274,7 @@ export default function CollectRequestScreen() {
                   fontFamily={Fonts.montserrat.medium}
                   style={[styles.typeCardLabel, isSelected && styles.typeCardLabelSelected]}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </CustomText>
               </TouchableOpacity>
             );
@@ -283,22 +285,22 @@ export default function CollectRequestScreen() {
         {showPickupFields ? (
           <>
             <CustomFieldRow
-              label="Filled Drums Quantity (To pickup)"
+              label={t('collectForm.filledDrumsQty')}
               value={enteredDrumsQty}
               onChange={setEnteredDrumsQty}
-              placeholder="Enter quantity"
+              placeholder={t('collectForm.enterQuantity')}
               icon="cube-outline"
-              rightText="Nos."
+              rightText={t('common.nos')}
               keyboardType="numeric"
             />
 
             <CustomFieldRow
-              label="Oil Quantity (kg) (To pickup)"
+              label={t('collectForm.oilQty')}
               value={enteredVolume}
               onChange={setEnteredVolume}
-              placeholder="Enter quantity"
+              placeholder={t('collectForm.enterQuantity')}
               icon="water-outline"
-              rightText="Kg"
+              rightText={t('common.kg')}
               keyboardType="numeric"
             />
           </>
@@ -306,50 +308,50 @@ export default function CollectRequestScreen() {
 
         {showDropFields ? (
           <CustomFieldRow
-            label="Drums Quantity (To drop)"
+            label={t('collectForm.dropDrumsQty')}
             value={emptyDrumsQty}
             onChange={setEmptyDrumsQty}
-            placeholder="Enter quantity"
+            placeholder={t('collectForm.enterQuantity')}
             icon="cube-outline"
-            rightText="Nos."
+            rightText={t('common.nos')}
             keyboardType="numeric"
           />
         ) : null}
 
         <CustomFieldRow
-          label="Delivery Challan"
+          label={t('collectForm.deliveryChallan')}
           value={challanFileName}
-          placeholder="Select delivery challan"
+          placeholder={t('collectForm.selectChallan')}
           icon="document-text-outline"
           isReadOnly
           rightButton={{
-            label: 'Browse',
+            label: t('common.browse'),
             icon: 'upload',
             onPress: handleBrowseChallan,
           }}
         />
 
         <CustomFieldRow
-          label="Challan Number"
+          label={t('collectForm.challanNumber')}
           value={challanNumber}
           onChange={setChallanNumber}
-          placeholder="Enter challan number"
+          placeholder={t('collectForm.enterChallanNumber')}
           iconText="#"
           keyboardType="default"
         />
 
         <CustomFieldRow
-          label="Additional Info (Optional)"
+          label={t('collectForm.additionalInfo')}
           value={notesForTeam}
           onChange={setNotesForTeam}
-          placeholder="Add any additional information..."
+          placeholder={t('collectForm.additionalInfoPlaceholder')}
           iconText="#"
           multiline
         />
 
         <View style={styles.sectionHeader}>
           <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.sectionTitle}>
-            Challan Required
+            {t('collectForm.challanRequired')}
           </CustomText>
         </View>
         <View style={styles.challanRequiredRow}>
@@ -372,7 +374,7 @@ export default function CollectRequestScreen() {
                   variant="h7"
                   fontFamily={Fonts.montserrat.medium}
                   style={styles.challanRequiredLabel}>
-                  {option === 'yes' ? 'Yes' : 'No'}
+                  {option === 'yes' ? t('common.yes') : t('common.no')}
                 </CustomText>
               </TouchableOpacity>
             );
@@ -387,7 +389,7 @@ export default function CollectRequestScreen() {
             activeOpacity={0.8}
           >
             <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.cancelBtnText}>
-              Cancel
+              {t('common.cancel')}
             </CustomText>
           </TouchableOpacity>
 
@@ -403,7 +405,7 @@ export default function CollectRequestScreen() {
               <>
                 <Ionicons name="save-outline" size={18} color={Colors.white} style={{ marginRight: 8 }} />
                 <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.saveBtnText}>
-                  Save / Update
+                  {t('collectForm.saveUpdate')}
                 </CustomText>
               </>
             )}
@@ -503,7 +505,7 @@ function CustomFieldRow({
                 style={styles.browseButton}
                 activeOpacity={0.8}
               >
-                {rightButton?.label == 'Browse' && <UploadIcon />}
+                {rightButton?.icon === 'upload' && <UploadIcon />}
                 <CustomText style={styles.browseButtonText}>{rightButton.label}</CustomText>
               </TouchableOpacity>
             )}

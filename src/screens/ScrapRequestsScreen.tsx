@@ -7,6 +7,7 @@ import {
 import {ScrapRequestCard} from '@/components/external/ScrapRequestCard';
 import AppBar from '@/components/global/AppBar';
 import {Container} from '@/components/global/Container';
+import {useTranslation} from '@/i18n/useTranslation';
 import CustomText from '@/components/global/CustomText';
 import {EmptyState} from '@/components/ui/EmptyState';
 import {
@@ -72,14 +73,18 @@ const MYSELF_OPTION: AssignOption = {
   name: 'My Self',
 };
 
-function assignOptionLabel(option: AssignOption): string {
+function assignOptionLabel(
+  option: AssignOption,
+  myselfLabel: string,
+): string {
   if (option.id === SCRAP_ASSIGN_MYSELF_ID) {
-    return option.name;
+    return myselfLabel;
   }
   return option.mobile ? `${option.name} (${option.mobile})` : option.name;
 }
 
 export default function ScrapRequestsScreen({route}: Props) {
+  const {t} = useTranslation();
   const isOutletMode = route.params?.mode === 'outlet';
   const user = useAuthStore(s => s.user);
   const scrapSideUser = hasScrapVendorAccess(user);
@@ -140,12 +145,12 @@ export default function ScrapRequestsScreen({route}: Props) {
         return;
       }
       Alert.alert(
-        'Delete request',
-        'Are you sure you want to delete this scrap collection request?',
+        t('scrapList.deleteTitle'),
+        t('scrapList.deleteConfirm'),
         [
-          {text: 'Cancel', style: 'cancel'},
+          {text: t('common.cancel'), style: 'cancel'},
           {
-            text: 'Delete',
+            text: t('common.delete'),
             style: 'destructive',
             onPress: () => {
               void deleteMutation.mutateAsync({
@@ -157,7 +162,7 @@ export default function ScrapRequestsScreen({route}: Props) {
         ],
       );
     },
-    [deleteMutation],
+    [deleteMutation, t],
   );
 
   const openCreate = useCallback(() => {
@@ -239,11 +244,11 @@ export default function ScrapRequestsScreen({route}: Props) {
           variant="h7"
           fontFamily={Fonts.montserrat.medium}
           style={styles.modalOptionText}>
-          {assignOptionLabel(item)}
+          {assignOptionLabel(item, t('common.myself'))}
         </CustomText>
       </Pressable>
     ),
-    [handleAssignToUser],
+    [handleAssignToUser, t],
   );
 
   const assignKeyExtractor = useCallback((item: AssignOption) => item.id, []);
@@ -301,11 +306,11 @@ export default function ScrapRequestsScreen({route}: Props) {
     () => (
       <Pressable
         onPress={openCreate}
-        accessibilityLabel="New scrap collection request">
+        accessibilityLabel={t('a11y.newScrapRequest')}>
         <Ionicons name="add" size={moderateScale(24)} color={Colors.white} />
       </Pressable>
     ),
-    [openCreate],
+    [openCreate, t],
   );
 
   const listEmpty = useCallback(() => {
@@ -317,7 +322,7 @@ export default function ScrapRequestsScreen({route}: Props) {
             variant="h7"
             fontFamily={Fonts.montserrat.regular}
             style={styles.emptySub}>
-            Loading scrap requests…
+            {t('scrapList.loading')}
           </CustomText>
         </View>
       );
@@ -329,7 +334,7 @@ export default function ScrapRequestsScreen({route}: Props) {
             variant="h7"
             fontFamily={Fonts.montserrat.regular}
             style={styles.errorText}>
-            Could not load scrap requests.
+            {t('scrapList.loadFailed')}
           </CustomText>
         </View>
       );
@@ -338,21 +343,21 @@ export default function ScrapRequestsScreen({route}: Props) {
       <View style={[styles.emptyWrap, {minHeight: emptyListMinHeight}]}>
         <EmptyState
           icon="cube-outline"
-          title="No scrap requests"
+          title={t('scrapList.emptyTitle')}
           subtitle={
             canCreateFromList
-              ? 'Tap + to create a scrap collection request'
-              : 'Assigned scrap requests will appear here'
+              ? t('scrapList.emptyCreate')
+              : t('scrapList.emptyAssigned')
           }
         />
       </View>
     );
-  }, [isLoading, error, emptyListMinHeight, canCreateFromList]);
+  }, [isLoading, error, emptyListMinHeight, canCreateFromList, t]);
 
   return (
     <Container fullScreen statusBarStyle="light-content">
       <AppBar
-        title="Scrap Requests"
+        title={t('scrapList.title')}
         leading={isOutletMode ? 'back' : 'menu'}
         onLeadingPress={
           isOutletMode
@@ -403,7 +408,7 @@ export default function ScrapRequestsScreen({route}: Props) {
                 variant="h6"
                 fontFamily={Fonts.montserrat.bold}
                 style={styles.modalTitle}>
-                Assign to user
+                {t('scrapList.assignToUser')}
               </CustomText>
               {assignUsersQuery.isLoading ? (
                 <ActivityIndicator color={Colors.brand} style={styles.modalLoader} />
@@ -428,7 +433,7 @@ export default function ScrapRequestsScreen({route}: Props) {
         <CancelRequestModal
           visible={cancelModalOpen}
           loading={cancelMutation.isPending}
-          title="Cancel scrap request"
+          title={t('scrapList.cancelTitle')}
           onClose={closeCancelModal}
           onConfirm={handleCancelConfirm}
         />

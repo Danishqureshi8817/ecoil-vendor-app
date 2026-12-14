@@ -29,6 +29,7 @@ import {
 import { RFValue } from 'react-native-responsive-fontsize';
 import { Container } from '@/components/global/Container';
 import AppBar from '@/components/global/AppBar';
+import { useTranslation } from '@/i18n/useTranslation';
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -55,13 +56,14 @@ function RequestsActionCard({
   onRefresh: () => void;
   onNewRequest: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.actionCard}>
       <CustomText variant="h5" fontFamily={Fonts.montserrat.bold} style={styles.actionTitle}>
-        My service requests
+        {t('applications.heading')}
       </CustomText>
       <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.actionSub}>
-        Applications you have submitted for our services.
+        {t('applications.subtitle')}
       </CustomText>
       <View style={styles.actionBtnRow}>
         <Pressable
@@ -69,14 +71,14 @@ function RequestsActionCard({
           onPress={onRefresh}
           disabled={isRefreshing || isLoading}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.refreshText}>
-            Refresh
+            {t('applications.refresh')}
           </CustomText>
         </Pressable>
         <Pressable
           style={({ pressed }) => [styles.newRequestBtn, pressed && styles.pressed]}
           onPress={onNewRequest}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.newRequestText}>
-            + New service request
+            {t('applications.newRequest')}
           </CustomText>
         </Pressable>
       </View>
@@ -91,15 +93,16 @@ function RequestsEmptyState({
   onBrowseServices: () => void;
   minHeight: number;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={[styles.emptyWrapCentered, { minHeight }]}>
       <Pressable onPress={onBrowseServices} style={({ pressed }) => pressed && styles.pressed}>
         <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.browseLink}>
-          Browse our services
+          {t('applications.browseServices')}
         </CustomText>
       </Pressable>
       <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptyMessage}>
-        You have not submitted any applications yet.
+        {t('applications.empty')}
       </CustomText>
     </View>
   );
@@ -112,6 +115,7 @@ function ApplicationListCard({
   row: VendorApplicationRow;
   onViewDetails: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={externalUi.listCard}>
       <View style={externalUi.listCardHead}>
@@ -124,14 +128,14 @@ function ApplicationListCard({
         </CustomText>
         <View style={externalUi.badge}>
           <CustomText variant="h7" style={externalUi.badgeText}>
-            Submitted
+            {t('applications.submitted')}
           </CustomText>
         </View>
       </View>
 
       <View style={externalUi.metaRow}>
         <CustomText variant="h7" style={externalUi.metaDt}>
-          Application ID
+          {t('applications.applicationId')}
         </CustomText>
         <CustomText variant="h7" style={externalUi.metaDd}>
           {row.requestNo != null ? `SR-${row.requestNo}` : `${row.id.slice(0, 8)}…`}
@@ -139,7 +143,7 @@ function ApplicationListCard({
       </View>
       <View style={externalUi.metaRow}>
         <CustomText variant="h7" style={externalUi.metaDt}>
-          Submitted
+          {t('applications.submitted')}
         </CustomText>
         <CustomText variant="h7" style={externalUi.metaDd}>
           {formatDate(row.createdAt)}
@@ -147,13 +151,14 @@ function ApplicationListCard({
       </View>
 
       <View style={styles.viewDetailsWrap}>
-        <SecondaryButton label="View details" onPress={onViewDetails} />
+        <SecondaryButton label={t('applications.viewDetails')} onPress={onViewDetails} />
       </View>
     </View>
   );
 }
 
 export default function MyApplicationsScreen() {
+  const { t } = useTranslation();
   const { height: windowHeight } = useWindowDimensions();
   const user = useAuthStore(s => s.user);
   const mobile = user?.mobile?.trim() ?? '';
@@ -228,7 +233,7 @@ export default function MyApplicationsScreen() {
       return (
         <View style={styles.emptyWrap}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptyMessage}>
-            Mobile number missing on your profile. Please sign in again.
+            {t('applications.mobileMissing')}
           </CustomText>
         </View>
       );
@@ -238,7 +243,7 @@ export default function MyApplicationsScreen() {
         <View style={styles.emptyWrap}>
           <ActivityIndicator size="large" color={Colors.brand} />
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptyMessage}>
-            Loading…
+            {t('applications.loading')}
           </CustomText>
         </View>
       );
@@ -247,7 +252,7 @@ export default function MyApplicationsScreen() {
       return (
         <View style={styles.emptyWrap}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.errorText}>
-            {getApiErrorMessage(error, 'Could not load your applications')}
+            {getApiErrorMessage(error, t('applications.loadFailed'))}
           </CustomText>
         </View>
       );
@@ -255,7 +260,7 @@ export default function MyApplicationsScreen() {
     return (
       <RequestsEmptyState onBrowseServices={goToServices} minHeight={emptyListMinHeight} />
     );
-  }, [mobile, isLoading, error, goToServices, emptyListMinHeight]);
+  }, [mobile, isLoading, error, goToServices, emptyListMinHeight, t]);
 
   const contentContainerStyle = useMemo(
     () => [
@@ -269,7 +274,7 @@ export default function MyApplicationsScreen() {
   return (
     <Container fullScreen statusBarStyle='light-content'>
 
-      <AppBar title='My Service Requests' leading='menu' />
+      <AppBar title={t('applications.title')} leading='menu' />
 
       <View style={styles.container}>
         <FlatList
@@ -295,7 +300,9 @@ export default function MyApplicationsScreen() {
           visible={detailOpen}
           loading={detailLoading}
           detail={detail}
-          submittedLabel={detail ? `Submitted ${formatDate(detail.createdAt)}` : undefined}
+          submittedLabel={detail
+              ? t('applications.submittedOn', { date: formatDate(detail.createdAt) })
+              : undefined}
           onClose={closeDetail}
         />
       </View>

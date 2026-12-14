@@ -10,6 +10,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {Linking, Pressable, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import {useTranslation} from '@/i18n/useTranslation';
 
 function formatMobile(mobile: string): string {
   const digits = mobile.replace(/\D/g, '');
@@ -38,6 +39,7 @@ type Props = {
 };
 
 export function PartnerCard({row}: Props) {
+  const {t} = useTranslation();
   const tel = row.mobile.replace(/\D/g, '');
   const websiteHref = row.websiteUrl ? toExternalUrl(row.websiteUrl) : '';
 
@@ -58,14 +60,14 @@ export function PartnerCard({row}: Props) {
             {row.name}
           </CustomText>
           <CustomText variant="h7" style={styles.role}>
-            Certified partner
+            {t('partner.certified')}
           </CustomText>
           <View style={styles.chips}>
             {row.verified ? (
               <View style={[styles.chip, styles.chipVerified]}>
                 <Ionicons name="shield-checkmark" size={12} color={Colors.brandDark} />
                 <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.chipVerifiedText}>
-                  Ecoil verified
+                  {t('partner.verified')}
                 </CustomText>
               </View>
             ) : null}
@@ -100,7 +102,7 @@ export function PartnerCard({row}: Props) {
               }}>
               <Ionicons name="globe-outline" size={16} color={Colors.brandDark} />
               <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.websiteText}>
-                Website
+                {t('partner.website')}
               </CustomText>
             </Pressable>
           ) : null}
@@ -120,7 +122,7 @@ export function PartnerCard({row}: Props) {
               />
               <Ionicons name="call" size={16} color={Colors.white} />
               <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.callText}>
-                Call
+                {t('partner.call')}
               </CustomText>
             </View>
           </Pressable>

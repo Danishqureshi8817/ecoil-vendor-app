@@ -1,10 +1,12 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {translate} from '@/i18n/useTranslation';
 import {
   getCurrentCrashScreen,
   recordCrashError,
 } from '@/services/crashReporting';
+import {useLanguageStore} from '@/states/languageStore';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import React, {Component, type ErrorInfo, type ReactNode} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
@@ -39,19 +41,20 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
+      const language = useLanguageStore.getState().language;
       return (
         <View style={styles.wrap}>
           <CustomText
             fontFamily={Fonts.montserrat.semiBold}
             fontSize={RFValue(14)}
             style={styles.title}>
-            Something went wrong
+            {translate(language, 'errorBoundary.title')}
           </CustomText>
           <CustomText
             fontFamily={Fonts.montserrat.regular}
             fontSize={RFValue(10)}
             style={styles.message}>
-            The issue has been reported. Please try again.
+            {translate(language, 'errorBoundary.message')}
           </CustomText>
           <Pressable
             style={({pressed}) => [styles.btn, pressed && styles.pressed]}
@@ -60,7 +63,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               fontFamily={Fonts.montserrat.semiBold}
               fontSize={RFValue(11)}
               style={styles.btnText}>
-              Try Again
+              {translate(language, 'errorBoundary.tryAgain')}
             </CustomText>
           </Pressable>
         </View>

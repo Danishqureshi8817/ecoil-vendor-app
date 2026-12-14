@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import NetInfo from '@react-native-community/netinfo';
 import React, {useEffect, useState} from 'react';
@@ -8,6 +9,7 @@ import {View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 export default function CheckInternet() {
+  const {t} = useTranslation();
   const [isConnected, setIsConnected] = useState(true);
 
   useEffect(() => {
@@ -38,13 +40,13 @@ export default function CheckInternet() {
             variant="h6"
             fontFamily={Fonts.inter.semiBold}
             style={{color: Colors.white}}>
-            No internet
+            {t('network.noInternet')}
           </CustomText>
           <CustomText
             variant="h7"
             fontFamily={Fonts.inter.regular}
             style={{color: Colors.brandSoft, marginTop: 4}}>
-            Check your connection and try again
+            {t('network.checkConnection')}
           </CustomText>
         </View>
       </View>

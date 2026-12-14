@@ -48,6 +48,7 @@ import Body from '@/components/global/Body';
 import HomeHeader from '@/components/global/HomeHeader';
 import {MetricLoadingLottie} from '@/components/global/MetricLoadingLottie';
 import { HomeBannerCarousel } from '@/components/home/HomeBannerCarousel';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const GREEN_CARD_BG = require('@/assets/images/bggreenpointcard.png');
 const GREEN_CARD_ART = require('@/assets/images/homeGreenPointBg.png');
@@ -102,10 +103,11 @@ function StatCard({
 }
 
 function NotificationActivityRow({ item }: { item: VendorDashboardNotification }) {
-  const title = item.title?.trim() || 'Activity';
+  const { t } = useTranslation();
+  const title = item.title?.trim() || t('home.activity');
   const body = formatNotificationBody(item.notification);
   const completed = title.toLowerCase().includes('complete');
-  const badgeText = completed ? 'Completed' : 'Update';
+  const badgeText = completed ? t('home.completed') : t('home.update');
 
   return (
     <View style={styles.activityRow}>
@@ -135,6 +137,7 @@ function NotificationActivityRow({ item }: { item: VendorDashboardNotification }
 }
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const scrapVendor = hasScrapVendorAccess(user);
   const {
@@ -266,7 +269,9 @@ export default function HomeScreen() {
               <View style={styles.greenCardCopy}>
                 <View style={styles.greenLabelRow}>
                   <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.greenLabel}>
-                    {scrapVendor ? 'Total Pickedup Weight' : 'Total Green Points'}
+                    {scrapVendor
+                      ? t('home.totalPickedupWeight')
+                      : t('home.totalGreenPoints')}
                   </CustomText>
                   <Ionicons name="information-circle-outline" size={15} color="rgba(255,255,255,0.92)" />
                 </View>
@@ -291,7 +296,7 @@ export default function HomeScreen() {
                     onPress={() => navigate(StackNav.MyRewards)}>
                     <Ionicons name="gift-outline" size={15} color={Colors.black} />
                     <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.redeemText}>
-                      Redeem Now
+                      {t('home.redeemNow')}
                     </CustomText>
                   </Pressable>
                 ) : null}
@@ -311,7 +316,7 @@ export default function HomeScreen() {
             <View style={styles.oilBarStack}>
               <View style={styles.oilBar}>
                 <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.oilBarLabel}>
-                  Total Scrap Collection
+                  {t('home.totalScrapCollection')}
                 </CustomText>
                 {dashboardPending ? (
                   <MetricLoadingLottie size="sm" style={styles.oilBarLoader} />
@@ -323,7 +328,7 @@ export default function HomeScreen() {
               </View>
               <View style={[styles.oilBar, styles.oilBarDivider]}>
                 <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.oilBarLabel}>
-                  Total Waste Collected
+                  {t('home.totalWasteCollected')}
                 </CustomText>
                 {dashboardPending ? (
                   <MetricLoadingLottie size="sm" style={styles.oilBarLoader} />
@@ -337,7 +342,7 @@ export default function HomeScreen() {
           ) : (
             <View style={styles.oilBar}>
               <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.oilBarLabel}>
-                Total Oil Collection
+                {t('home.totalOilCollection')}
               </CustomText>
               {dashboardPending ? (
                 <MetricLoadingLottie size="sm" style={styles.oilBarLoader} />
@@ -355,25 +360,25 @@ export default function HomeScreen() {
             <View style={styles.statsGrid}>
               <StatCard
                 icon={<HomeThisMonthRequestCountIcon width={26} height={26} />}
-                label="Completed Requests"
+                label={t('home.completedRequests')}
                 value={formatDashboardCount(counters?.CompletedRequests)}
                 loading={dashboardPending}
               />
               <StatCard
                 icon={<HomeThisMonthRequestCountIcon width={26} height={26} />}
-                label="Pending Requests"
+                label={t('home.pendingRequests')}
                 value={formatDashboardCount(counters?.PendingRequests)}
                 loading={dashboardPending}
               />
               <StatCard
                 icon={<HomeThisMonthCollectQuantityIcon width={22} height={28} />}
-                label="Weight Picked Today"
+                label={t('home.weightPickedToday')}
                 value={formatDashboardQty(counters?.WeightPickedToday)}
                 loading={dashboardPending}
               />
               <StatCard
                 icon={<HomeThisMonthCollectQuantityIcon width={22} height={28} />}
-                label="Weight Picked This Month"
+                label={t('home.weightPickedThisMonth')}
                 value={formatDashboardQty(counters?.WeightPickedThisMonth)}
                 loading={dashboardPending}
               />
@@ -389,13 +394,13 @@ export default function HomeScreen() {
                 <View style={styles.statsGrid}>
                   <StatCard
                     icon={<HomeThisMonthCollectQuantityIcon width={22} height={28} />}
-                    label="Picked Today"
+                    label={t('home.pickedToday')}
                     value={formatDashboardQty(category.pickedToday)}
                     loading={dashboardPending}
                   />
                   <StatCard
                     icon={<HomeThisMonthCollectQuantityIcon width={22} height={28} />}
-                    label="Picked This Month"
+                    label={t('home.pickedThisMonth')}
                     value={formatDashboardQty(category.pickedThisMonth)}
                     loading={dashboardPending}
                   />
@@ -408,25 +413,25 @@ export default function HomeScreen() {
             <View style={styles.statsGrid}>
               <StatCard
                 icon={<HomeThisMonthCollectQuantityIcon width={22} height={28} />}
-                label="This Month Collected Quantity"
+                label={t('home.thisMonthCollectedQty')}
                 value={formatDashboardQty(counters?.MonthPickedQty)}
                 loading={dashboardPending}
               />
               <StatCard
                 icon={<HomeThisMonthGreenPointsIcon width={28} height={28} />}
-                label="Green Points Earned This month"
+                label={t('home.greenPointsThisMonth')}
                 value={formatPoints(monthPoints)}
                 loading={coinsPending}
               />
               <StatCard
                 icon={<HomeThisMonthRequestCountIcon width={26} height={26} />}
-                label="Currently Open Request Count"
+                label={t('home.openRequestCount')}
                 value={formatDashboardCount(counters?.OpenRequests)}
                 loading={dashboardPending}
               />
               <StatCard
                 icon={<HomeNextPickupIcon width={26} height={26} />}
-                label="Next Pickup Scheduled Date"
+                label={t('home.nextPickupDate')}
                 value={formatNextPickupDate(counters?.NextPickUpDate)}
                 loading={dashboardPending}
               />
@@ -435,7 +440,7 @@ export default function HomeScreen() {
             <HomeBannerCarousel banners={homeBanners} />
 
             <CustomText variant="h5" fontFamily={Fonts.montserrat.bold} style={styles.sectionTitle}>
-              Our Services
+              {t('home.ourServices')}
             </CustomText>
 
             <View style={styles.servicesGrid}>
@@ -452,7 +457,7 @@ export default function HomeScreen() {
                   fontFamily={Fonts.montserrat.semiBold}
                   style={styles.serviceLabel}
                   numberOfLine={3}>
-                  Oil Collection Request
+                  {t('home.oilCollectionRequest')}
                 </CustomText>
               </Pressable>
               {showScrapRequestTile ? (
@@ -473,7 +478,7 @@ export default function HomeScreen() {
                     fontFamily={Fonts.montserrat.semiBold}
                     style={styles.serviceLabel}
                     numberOfLine={3}>
-                    Scrap Request
+                    {t('home.scrapRequest')}
                   </CustomText>
                 </Pressable>
               ) : null}
@@ -495,7 +500,7 @@ export default function HomeScreen() {
                     fontFamily={Fonts.montserrat.semiBold}
                     style={styles.serviceLabel}
                     numberOfLine={3}>
-                    Waste Request
+                    {t('home.wasteRequest')}
                   </CustomText>
                 </Pressable>
               ) : null}
@@ -532,7 +537,7 @@ export default function HomeScreen() {
                       fontFamily={Fonts.montserrat.semiBold}
                       style={styles.serviceLabel}
                       numberOfLine={2}>
-                      See all services
+                      {t('home.seeAllServices')}
                     </CustomText>
                   </Pressable>
                 </>
@@ -540,7 +545,7 @@ export default function HomeScreen() {
             </View>
 
             <CustomText variant="h5" fontFamily={Fonts.montserrat.bold} style={styles.sectionTitle}>
-              Recent Activity
+              {t('home.recentActivity')}
             </CustomText>
 
             {dashboardPending ? (
@@ -548,7 +553,7 @@ export default function HomeScreen() {
             ) : recentNotifications.length === 0 ? (
               <View style={styles.activityEmpty}>
                 <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.activitySub}>
-                  No recent activity yet.
+                  {t('home.noRecentActivity')}
                 </CustomText>
               </View>
             ) : (
@@ -563,7 +568,7 @@ export default function HomeScreen() {
             <View style={styles.footer}>
               <Ionicons name="leaf" size={20} color={Colors.brand} />
               <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.footerText}>
-                EVERY DROP COUNTS TOWARDS A GREENER TOMORROW.
+                {t('home.footerTagline')}
               </CustomText>
             </View>
           </>

@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import type {CounterCollectionRow} from '@/api/reportsApi';
 import {
   counterCollectionBranchLabel,
@@ -42,6 +43,7 @@ type Props = {
 };
 
 export function CounterCollectionCard({row, onPress}: Props) {
+  const {t} = useTranslation();
   const filledDrums =
     row.actual_drums_qty_temp ?? row.actual_drums_qty ?? row.entered_drums_qty;
   const oilWeightKg =
@@ -50,12 +52,12 @@ export function CounterCollectionCard({row, onPress}: Props) {
   const requestId = counterCollectionId(row);
 
   const metaRows = [
-    {label: 'Store code', value: row.store_code != null ? String(row.store_code) : '—'},
-    {label: 'Request type', value: counterCollectionRequestType(row)},
-    {label: 'Filled drums (pickup)', value: filledDrums != null ? String(filledDrums) : '—'},
-    {label: 'Oil weight (kg)', value: formatKg(oilWeightKg)},
-    {label: 'Empty drums (drop)', value: emptyDrums != null ? String(emptyDrums) : '—'},
-    {label: 'Request ID', value: requestId ?? '—'},
+    {label: t('counterCard.storeCode'), value: row.store_code != null ? String(row.store_code) : '—'},
+    {label: t('counterCard.requestType'), value: counterCollectionRequestType(row)},
+    {label: t('counterCard.filledDrums'), value: filledDrums != null ? String(filledDrums) : '—'},
+    {label: t('counterCard.oilWeight'), value: formatKg(oilWeightKg)},
+    {label: t('counterCard.emptyDrums'), value: emptyDrums != null ? String(emptyDrums) : '—'},
+    {label: t('counterCard.requestId'), value: requestId ?? '—'},
   ];
 
   return (
@@ -99,7 +101,7 @@ export function CounterCollectionCard({row, onPress}: Props) {
           <View style={styles.footer}>
             <Ionicons name="eye" size={moderateScale(18)} color={Colors.drawerGradientEnd} />
             <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.footerText}>
-              View details
+              {t('counterCard.viewDetails')}
             </CustomText>
           </View>
         </>

@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import React, {useEffect, useState} from 'react';
 import {
@@ -25,10 +26,11 @@ type Props = {
 export function CancelRequestModal({
   visible,
   loading = false,
-  title = 'Cancel request',
+  title,
   onClose,
   onConfirm,
 }: Props) {
+  const {t} = useTranslation();
   const insets = useSafeAreaInsets();
   const [remark, setRemark] = useState('');
   const [error, setError] = useState('');
@@ -43,7 +45,7 @@ export function CancelRequestModal({
   function handleConfirm() {
     const trimmed = remark.trim();
     if (!trimmed) {
-      setError('Please enter a cancel remark');
+      setError(t('cancelModal.remarkRequired'));
       return;
     }
     onConfirm(trimmed);
@@ -69,13 +71,13 @@ export function CancelRequestModal({
             variant="h6"
             fontFamily={Fonts.montserrat.bold}
             style={styles.title}>
-            {title}
+            {title ?? t('cancelModal.title')}
           </CustomText>
           <CustomText
             variant="h7"
             fontFamily={Fonts.montserrat.regular}
             style={styles.hint}>
-            Enter a reason for cancelling this request.
+            {t('cancelModal.reason')}
           </CustomText>
           <TextInput
             style={styles.input}
@@ -86,7 +88,7 @@ export function CancelRequestModal({
                 setError('');
               }
             }}
-            placeholder="Cancel remark"
+            placeholder={t('cancelModal.placeholder')}
             placeholderTextColor={Colors.muted}
             multiline
             textAlignVertical="top"
@@ -113,7 +115,7 @@ export function CancelRequestModal({
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.secondaryText}>
-                Close
+                {t('cancelModal.close')}
               </CustomText>
             </Pressable>
             <Pressable
@@ -131,7 +133,7 @@ export function CancelRequestModal({
                   variant="h7"
                   fontFamily={Fonts.montserrat.semiBold}
                   style={styles.dangerText}>
-                  Cancel request
+                  {t('cancelModal.confirm')}
                 </CustomText>
               )}
             </Pressable>

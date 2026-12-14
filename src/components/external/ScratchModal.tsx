@@ -5,7 +5,7 @@ import {Fonts} from '@/constants/fonts';
 import {theme} from '@/constants/theme';
 import {
   formatScratchDate,
-  ISSUE_LABELS,
+  issueLabel,
   ISSUE_TONE,
   rewardLabel,
   TONE_COLORS,
@@ -23,6 +23,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import LottieView from 'lottie-react-native';
 import {ScratchCard as RnScratchCard} from 'rn-scratch-card';
+import {useTranslation} from '@/i18n/useTranslation';
 
 const SCRATCH_REVEAL_THRESHOLD = 25;
 const SCRATCH_BRUSH_WIDTH = 50;
@@ -46,6 +47,7 @@ export function ScratchModal({
   onScratched,
   onScratch,
 }: Props) {
+  const {t} = useTranslation();
   const [revealed, setRevealed] = useState(card.status === 'COMPLETE');
   const [progress, setProgress] = useState(revealed ? 100 : 0);
   const [scratchKey, setScratchKey] = useState(0);
@@ -161,7 +163,7 @@ export function ScratchModal({
             style={styles.banner}>
             <View style={styles.bannerBadge}>
               <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.bannerBadgeText}>
-                {ISSUE_LABELS[card.issueType]}
+                {issueLabel(card.issueType)}
               </CustomText>
             
             </View>
@@ -191,17 +193,17 @@ export function ScratchModal({
                       variant="h5"
                       fontFamily={Fonts.inter.bold}
                       style={styles.congratsTitle}>
-                      Congratulations!
+                      {t('scratch.congratulations')}
                     </CustomText>
                   ) : null}
                   <CustomText style={styles.rewardIcon}>🪙</CustomText>
                   <CustomText variant="h2" fontFamily={Fonts.inter.bold} style={styles.rewardAmount}>
                     {revealed && scratchResult
-                      ? `+${scratchResult.coinsEarned} coins`
+                      ? t('scratch.coinsWon', {n: scratchResult.coinsEarned})
                       : rewardLabel(card)}
                   </CustomText>
                   <CustomText variant="h7" style={styles.rewardSub}>
-                    {revealed ? 'Added to your wallet!' : 'Your reward awaits'}
+                    {revealed ? t('scratch.addedToWallet') : t('scratch.rewardAwaits')}
                   </CustomText>
                 </View>
               </View>
@@ -230,16 +232,16 @@ export function ScratchModal({
                         variant="h7"
                         fontFamily={Fonts.inter.bold}
                         style={[styles.overlayHintText, styles.completingText]}>
-                        Revealing your reward…
+                        {t('scratch.revealing')}
                       </CustomText>
                     </View>
                   ) : progress < 5 ? (
                     <View style={styles.overlayHint} pointerEvents="none">
                       <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.overlayHintText}>
-                        Scratch with your finger
+                        {t('scratch.scratchWithFinger')}
                       </CustomText>
                       <CustomText variant="h7" style={styles.overlayHintSub}>
-                        Reveal at {SCRATCH_REVEAL_THRESHOLD}% scratched
+                        {t('scratch.revealAt', {n: SCRATCH_REVEAL_THRESHOLD})}
                       </CustomText>
                     </View>
                   ) : null}
@@ -274,7 +276,7 @@ export function ScratchModal({
 
             {isExpired && !revealed ? (
               <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.expiredMsg}>
-                This card expired on {formatScratchDate(card.expiryDate)}
+                {t('scratch.expiredOn', {date: formatScratchDate(card.expiryDate)})}
               </CustomText>
             ) : null}
           </View>
@@ -282,7 +284,7 @@ export function ScratchModal({
           <View style={styles.meta}>
             <View style={styles.metaItem}>
               <CustomText variant="h7" style={styles.metaLabel}>
-                Issued
+                {t('scratch.issued')}
               </CustomText>
               <CustomText variant="h7" fontFamily={Fonts.inter.bold}>
                 {formatScratchDate(card.cardIssueDate)}
@@ -290,7 +292,7 @@ export function ScratchModal({
             </View>
             <View style={styles.metaItem}>
               <CustomText variant="h7" style={styles.metaLabel}>
-                Valid till
+                {t('scratch.validTill')}
               </CustomText>
               <CustomText variant="h7" fontFamily={Fonts.inter.bold}>
                 {formatScratchDate(card.expiryDate)}
@@ -299,7 +301,7 @@ export function ScratchModal({
             {card.collectionRequestId ? (
               <View style={styles.metaItem}>
                 <CustomText variant="h7" style={styles.metaLabel}>
-                  Request
+                  {t('scratch.request')}
                 </CustomText>
                 <CustomText variant="h7" fontFamily={Fonts.inter.bold}>
                   #{card.collectionRequestId}

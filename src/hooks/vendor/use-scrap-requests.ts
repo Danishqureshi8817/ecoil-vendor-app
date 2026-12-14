@@ -8,11 +8,17 @@ import type {
   ScrapRequestListFilters,
   UpdateScrapRequestInput,
 } from '@/api/scrapApi';
+import {translate} from '@/i18n/useTranslation';
 import vendorService from '@/services/vendor-service';
 import {useAuthStore} from '@/states/authStore';
+import {useLanguageStore} from '@/states/languageStore';
 import {getApiErrorMessage} from '@/utils/getApiErrorMessage';
 import {vendorUserId} from '@/utils/vendorUser';
 import {useToastMessage} from '@/utils/useToastMessage';
+
+function tr(key: string) {
+  return translate(useLanguageStore.getState().language, key);
+}
 
 export default function useScrapRequests(
   enabled = true,
@@ -41,7 +47,7 @@ export default function useScrapRequests(
     staleTime: 0,
     meta: {
       onError: (error: unknown) => {
-        toastError(getApiErrorMessage(error, 'Could not load scrap requests'));
+        toastError(getApiErrorMessage(error, tr('scrapList.errLoad')));
       },
     },
   });
@@ -55,7 +61,7 @@ export function useCompleteScrapRequest() {
     mutationFn: (input: CompleteScrapRequestInput) =>
       vendorService.completeScrapRequest(input),
     onSuccess: () => {
-      toastSuccess('Scrap Request completed');
+      toastSuccess(tr('scrapList.toastCompleted'));
       void queryClient.invalidateQueries({
         queryKey: [vendorService.queryKeys.scrapRequests],
       });
@@ -64,7 +70,7 @@ export function useCompleteScrapRequest() {
       });
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not complete scrap request'));
+      toastError(getApiErrorMessage(error, tr('scrapList.errComplete')));
     },
   });
 }
@@ -79,7 +85,7 @@ export function useLinkedScrapVendors(enabled = true) {
     staleTime: 60_000,
     meta: {
       onError: (error: unknown) => {
-        toastError(getApiErrorMessage(error, 'Could not load vendors'));
+        toastError(getApiErrorMessage(error, tr('common.couldNotLoadVendors')));
       },
     },
   });
@@ -97,7 +103,7 @@ export function useOutletLinkedScrapVendors(enabled = true) {
     meta: {
       onError: (error: unknown) => {
         toastError(
-          getApiErrorMessage(error, 'Could not load linked scrap vendors'),
+          getApiErrorMessage(error, tr('common.couldNotLoadLinkedScrapVendors')),
         );
       },
     },
@@ -114,7 +120,7 @@ export function useLinkedScrapCategories(enabled = true) {
     staleTime: 60_000,
     meta: {
       onError: (error: unknown) => {
-        toastError(getApiErrorMessage(error, 'Could not load scrap categories'));
+        toastError(getApiErrorMessage(error, tr('scrapList.errCategories')));
       },
     },
   });
@@ -130,7 +136,9 @@ export function useScrapAssignUsers(enabled = true) {
     staleTime: 60_000,
     meta: {
       onError: (error: unknown) => {
-        toastError(getApiErrorMessage(error, 'Could not load assign users'));
+        toastError(
+          getApiErrorMessage(error, tr('common.couldNotLoadAssignUsers')),
+        );
       },
     },
   });
@@ -158,11 +166,11 @@ export function useCreateScrapRequest() {
         vendorUserId: uid,
       }),
     onSuccess: () => {
-      toastSuccess('Scrap collection request created');
+      toastSuccess(tr('scrapList.toastCreated'));
       invalidateScrapLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not create scrap request'));
+      toastError(getApiErrorMessage(error, tr('scrapList.errCreate')));
     },
   });
 }
@@ -180,11 +188,11 @@ export function useUpdateScrapRequest() {
         vendorUserId: uid,
       }),
     onSuccess: () => {
-      toastSuccess('Scrap collection request updated');
+      toastSuccess(tr('scrapList.toastUpdated'));
       invalidateScrapLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not update scrap request'));
+      toastError(getApiErrorMessage(error, tr('scrapList.errUpdate')));
     },
   });
 }
@@ -197,11 +205,11 @@ export function useAssignScrapRequest() {
     mutationFn: (input: AssignScrapRequestInput) =>
       vendorService.assignScrapRequest(input),
     onSuccess: () => {
-      toastSuccess('Request assigned successfully');
+      toastSuccess(tr('common.requestAssigned'));
       invalidateScrapLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not reassign scrap request'));
+      toastError(getApiErrorMessage(error, tr('scrapList.errReassign')));
     },
   });
 }
@@ -221,11 +229,11 @@ export function useDeleteScrapRequest() {
         vendorUserId: uid,
       }),
     onSuccess: () => {
-      toastSuccess('Scrap collection request deleted');
+      toastSuccess(tr('scrapList.toastDeleted'));
       invalidateScrapLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not delete scrap request'));
+      toastError(getApiErrorMessage(error, tr('scrapList.errDelete')));
     },
   });
 }
@@ -238,11 +246,11 @@ export function useCancelScrapRequest() {
     mutationFn: (input: CancelScrapRequestInput) =>
       vendorService.cancelScrapRequest(input),
     onSuccess: () => {
-      toastSuccess('Scrap request cancelled');
+      toastSuccess(tr('scrapList.toastCancelled'));
       invalidateScrapLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not cancel scrap request'));
+      toastError(getApiErrorMessage(error, tr('scrapList.errCancel')));
     },
   });
 }

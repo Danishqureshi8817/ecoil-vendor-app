@@ -6,6 +6,10 @@ import {
   Platform,
 } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
+import {translate} from '@/i18n/useTranslation';
+import {useLanguageStore} from '@/states/languageStore';
+
+const tr = (key: string) => translate(useLanguageStore.getState().language, key);
 
 export type CurrentCoords = {
   latitude: number;
@@ -28,16 +32,16 @@ async function openLocationSettings(): Promise<void> {
 function promptTurnOnLocation(): Promise<boolean> {
   return new Promise(resolve => {
     Alert.alert(
-      'Location is off',
-      'Please turn on Location / GPS to continue processing this request.',
+      tr('perm.locationOff'),
+      tr('perm.locationOffBody'),
       [
         {
-          text: 'Cancel',
+          text: tr('common.cancel'),
           style: 'cancel',
           onPress: () => resolve(false),
         },
         {
-          text: 'Turn On',
+          text: tr('perm.turnOn'),
           onPress: () => {
             void openLocationSettings().finally(() => resolve(false));
           },
@@ -105,16 +109,14 @@ async function requestAndroidLocationAccess(): Promise<boolean> {
     coarseStatus === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN;
 
   Alert.alert(
-    'Location permission required',
-    blocked
-      ? 'Location access is blocked. Please enable it in Settings to submit the request.'
-      : 'Please allow location access so we can attach your current location to the process request.',
+    tr('perm.locationRequired'),
+    blocked ? tr('perm.locationBlocked') : tr('perm.locationAllow'),
     [
-      {text: 'Cancel', style: 'cancel'},
+      {text: tr('common.cancel'), style: 'cancel'},
       ...(blocked
         ? [
             {
-              text: 'Open Settings',
+              text: tr('common.openSettings'),
               onPress: () => {
                 void Linking.openSettings();
               },

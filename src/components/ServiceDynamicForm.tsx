@@ -6,6 +6,7 @@ import type { ServiceFormPayload, ServiceFormQuestion } from '@/api/publicApi';
 import { serviceUi } from '@/styles/serviceUi';
 import type { ExternalVendorUser } from '@/types/vendor';
 import { moderateScale, moderateScaleVertical } from '@/utils/responsiveSize';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useToastMessage } from '@/utils/useToastMessage';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -80,6 +81,7 @@ function guessPrefill(
 }
 
 export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
+  const { t } = useTranslation();
   const { toastError } = useToastMessage();
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
   const [dateAnswers, setDateAnswers] = useState<Record<string, string>>({});
@@ -145,7 +147,7 @@ export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
       }
 
       if (q.required && !value) {
-        toastError(`Please answer: ${q.label}`);
+        toastError(t('services.pleaseAnswer', { question: q.label }));
         return;
       }
       if (value) {
@@ -153,7 +155,7 @@ export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
       }
     }
     if (!answers.length) {
-      toastError('Please fill at least one field');
+      toastError(t('services.fillOneField'));
       return;
     }
     onSubmit(answers);
@@ -196,7 +198,7 @@ export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
           <CustomText
             variant="h6"
             style={{ color: value ? Colors.black : Colors.placeHolderColor }}>
-            {value || 'Select…'}
+            {value || t('common.selectEllipsis')}
           </CustomText>
           <Ionicons name="chevron-down" size={20} color={Colors.muted} />
         </Pressable>
@@ -241,7 +243,7 @@ export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
     <View style={serviceUi.card}>
       <View style={serviceUi.selectedBanner}>
         <CustomText variant="h6" style={serviceUi.selectedBannerLabel}>
-          Selected:{' '}
+          {t('services.selected')}{' '}
           <CustomText style={serviceUi.selectedBannerName}>{form.serviceName}</CustomText>
         </CustomText>
       </View>
@@ -254,7 +256,7 @@ export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
 
       {!sortedQuestions.length ? (
         <CustomText variant="h7" style={styles.muted}>
-          No form fields configured for this service yet.
+          {t('services.formEmpty')}
         </CustomText>
       ) : (
         <>
@@ -282,7 +284,7 @@ export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
                 <ActivityIndicator color={Colors.white} />
               ) : (
                 <CustomText variant="h5" style={serviceUi.submitBtnText}>
-                  Submit application
+                  {t('services.submitApplication')}
                 </CustomText>
               )}
             </LinearGradient>
@@ -314,7 +316,7 @@ export function ServiceDynamicForm({ form, user, saving, onSubmit }: Props) {
                   setDropdownModalId(null);
                 }}>
                 <CustomText variant="h6" style={styles.muted}>
-                  Select…
+                  {t('common.selectEllipsis')}
                 </CustomText>
               </Pressable>
               {activeDropdown?.options.map(o => (

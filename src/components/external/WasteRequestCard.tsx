@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import {
   parseWasteCategories,
   wasteAssigneeDisplayLabel,
@@ -60,11 +61,14 @@ export function WasteRequestCard({
   onEdit,
   onDelete,
 }: Props) {
+  const {t} = useTranslation();
   const categories = useMemo(() => parseWasteCategories(row), [row]);
   const branchName = wasteBranchDisplay(row);
   const statusLabel = wasteRequestStatusName(row, {maskCancelAsPending});
   const hasAssignee = wasteHasAssignee(row);
-  const assignBtnLabel = hasAssignee ? 'Reassign' : 'Assign';
+  const assignBtnLabel = hasAssignee
+    ? t('requestCard.reassign')
+    : t('requestCard.assign');
   const showAssignedTo = showAssignee || onAssign != null;
 
   return (
@@ -79,26 +83,26 @@ export function WasteRequestCard({
 
       <View style={styles.divider} />
 
-      {branchName ? <MetaRow label="Branch" value={branchName} /> : null}
+      {branchName ? <MetaRow label={t('requestCard.branch')} value={branchName} /> : null}
 
       {categories.length === 0 ? (
-        <MetaRow label="Category" value="—" />
+        <MetaRow label={t('requestCard.category')} value="—" />
       ) : categories.length === 1 ? (
-        <MetaRow label="Category" value={categories[0].name} />
+        <MetaRow label={t('requestCard.category')} value={categories[0].name} />
       ) : (
         categories.map((category, index) => (
           <MetaRow
             key={`${category.waste_category_id}-${index}`}
-            label={`Category-${index + 1}`}
+            label={t('requestCard.categoryN', {n: index + 1})}
             value={category.name}
           />
         ))
       )}
 
-      <MetaRow label="Request date" value={wasteRequestDateTime(row)} />
-      <MetaRow label="Status" value={statusLabel} />
+      <MetaRow label={t('requestCard.requestDate')} value={wasteRequestDateTime(row)} />
+      <MetaRow label={t('requestCard.status')} value={statusLabel} />
       {showAssignedTo ? (
-        <MetaRow label="Assigned to" value={wasteAssigneeDisplayLabel(row)} />
+        <MetaRow label={t('requestCard.assignedTo')} value={wasteAssigneeDisplayLabel(row)} />
       ) : null}
 
       {onEdit || onDelete ? (
@@ -122,7 +126,7 @@ export function WasteRequestCard({
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.secondaryBtnText}>
-                Edit
+                {t('requestCard.edit')}
               </CustomText>
             </Pressable>
           ) : null}
@@ -143,7 +147,7 @@ export function WasteRequestCard({
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.dangerBtnText}>
-                Delete
+                {t('requestCard.delete')}
               </CustomText>
             </Pressable>
           ) : null}
@@ -172,7 +176,7 @@ export function WasteRequestCard({
                   variant="h7"
                   fontFamily={Fonts.montserrat.semiBold}
                   style={styles.secondaryBtnText}>
-                  {showAssignedTo ? assignBtnLabel : 'Assign'}
+                  {showAssignedTo ? assignBtnLabel : t('requestCard.assign')}
                 </CustomText>
               </Pressable>
             ) : null}
@@ -193,7 +197,7 @@ export function WasteRequestCard({
                   variant="h7"
                   fontFamily={Fonts.montserrat.semiBold}
                   style={styles.dangerBtnText}>
-                  Cancel
+                  {t('requestCard.cancel')}
                 </CustomText>
               </Pressable>
             ) : null}
@@ -211,7 +215,7 @@ export function WasteRequestCard({
               variant="h7"
               fontFamily={Fonts.montserrat.semiBold}
               style={styles.actionText}>
-              Process Request
+              {t('requestCard.processRequest')}
             </CustomText>
             <Ionicons
               name="arrow-forward"

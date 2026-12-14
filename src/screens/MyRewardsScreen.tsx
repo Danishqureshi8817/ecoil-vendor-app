@@ -44,6 +44,7 @@ import { Container } from '@/components/global/Container';
 import AppBar from '@/components/global/AppBar';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { formatAmount } from '@/utils/helperFunctions';
+import { useTranslation } from '@/i18n/useTranslation';
 
 type RewardsTab = 'scratch' | 'earned' | 'redeem';
 
@@ -51,16 +52,16 @@ const REWARDS_BG_CARD = require('@/assets/images/scratchICardInfoBg.png');
 const TILTED_GIFT_IMAGE = require('@/assets/images/scratchCardGift.png');
 const STAR_COIN_IMAGE = require('@/assets/images/scratchCardCoin.png');
 
-const REWARDS_TABS: { id: RewardsTab; label: string; icon: string }[] = [
-  { id: 'scratch', label: 'To scratch', icon: 'gift-outline' },
-  { id: 'earned', label: 'Coins earned', icon: 'sparkles-outline' },
-  { id: 'redeem', label: 'Redemtions', icon: 'receipt-outline' },
+const REWARDS_TABS: { id: RewardsTab; labelKey: string; icon: string }[] = [
+  { id: 'scratch', labelKey: 'rewards.tabToScratch', icon: 'gift-outline' },
+  { id: 'earned', labelKey: 'rewards.tabCoinsEarned', icon: 'sparkles-outline' },
+  { id: 'redeem', labelKey: 'rewards.tabRedemptions', icon: 'receipt-outline' },
 ];
 
-const TXN_STATUS_LABELS: Record<string, string> = {
-  PENDING: 'Pending',
-  SUCCESS: 'Success',
-  REJECTED: 'Rejected',
+const TXN_STATUS_LABEL_KEYS: Record<string, string> = {
+  PENDING: 'rewards.statusPending',
+  SUCCESS: 'rewards.statusSuccess',
+  REJECTED: 'rewards.statusRejected',
 };
 
 const TXN_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
@@ -80,6 +81,7 @@ function formatDate(iso: string) {
 }
 
 function TransactionRow({ txn }: { txn: CoinTransaction }) {
+  const { t } = useTranslation();
   const isEarned = txn.txnType === 'EARNED';
   const status = txn.txnStatus ?? '';
   const statusStyle = TXN_STATUS_COLORS[status] ?? TXN_STATUS_COLORS.PENDING;
@@ -89,7 +91,7 @@ function TransactionRow({ txn }: { txn: CoinTransaction }) {
       <View style={styles.txnRowMain}>
         <View style={styles.txnRowLeft}>
           <CustomText variant="h6" fontFamily={Fonts.inter.bold}>
-            {isEarned ? txn.name || 'Scratch reward' : 'Coin redeem'}
+            {isEarned ? txn.name || t('rewards.scratchReward') : t('rewards.coinRedeem')}
           </CustomText>
           {txn.description ? (
             <CustomText variant="h7" style={styles.txnDesc}>
@@ -117,7 +119,7 @@ function TransactionRow({ txn }: { txn: CoinTransaction }) {
                 variant="h7"
                 fontFamily={Fonts.inter.bold}
                 style={[styles.txnStatusText, { color: statusStyle.color }]}>
-                {TXN_STATUS_LABELS[status] ?? status}
+                {TXN_STATUS_LABEL_KEYS[status] ? t(TXN_STATUS_LABEL_KEYS[status]) : status}
               </CustomText>
             </View>
           ) : null}
@@ -144,6 +146,7 @@ function TransactionRow({ txn }: { txn: CoinTransaction }) {
 }
 
 export default function MyRewardsScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const vid = vendorUserId(user);
   const vendorName = user?.name || 'Vendor';
@@ -228,7 +231,7 @@ export default function MyRewardsScreen() {
   function handleRedeemPress() {
     const blocked = getRedeemBlockedMessage(coinTotal, minRedeemAmount);
     if (blocked) {
-      Alert.alert('Cannot redeem yet', blocked);
+      Alert.alert(t('rewards.cannotRedeem'), blocked);
       return;
     }
     setRedeemFormError(null);
@@ -240,11 +243,11 @@ export default function MyRewardsScreen() {
     const blocked = getRedeemBlockedMessage(coinTotal, minRedeemAmount);
     if (blocked) {
       setRedeemOpen(false);
-      Alert.alert('Cannot redeem yet', blocked);
+      Alert.alert(t('rewards.cannotRedeem'), blocked);
       return;
     }
     if (!redeemDesc.trim()) {
-      setRedeemFormError('Description is required');
+      setRedeemFormError(t('rewards.descriptionRequired'));
       return;
     }
     try {
@@ -260,13 +263,13 @@ export default function MyRewardsScreen() {
       setTab('redeem');
       void refetchRedeem();
     } catch (err: unknown) {
-      setRedeemFormError(getApiErrorMessage(err, 'Redeem failed'));
+      setRedeemFormError(getApiErrorMessage(err, t('rewards.redeemFailed')));
     }
   }
 
   return (
     <Container fullScreen statusBarStyle="light-content">
-      <AppBar title="Scratch and win" leading="menu" />
+      <AppBar title={t('rewards.title')} leading="menu" />
 
       <ScrollView
         contentContainerStyle={[screen.scroll, styles.scroll]}
@@ -289,13 +292,13 @@ export default function MyRewardsScreen() {
             <Image source={TILTED_GIFT_IMAGE} style={styles.heroGiftImg} resizeMode="contain" />
             <View style={styles.heroCopy}>
               <CustomText variant="h7" fontFamily={Fonts.inter.regular} style={styles.heroLabel}>
-                ECOIL REWARDS
+                {t('rewards.eyebrow')}
               </CustomText>
               <CustomText variant="h3" fontFamily={Fonts.inter.semiBold} style={styles.heroTitle}>
-                Scratch & Win
+                {t('rewards.heroTitle')}
               </CustomText>
               <CustomText variant="h7" style={styles.heroSub}>
-                Tap a card, scratch in the popup & collection coins - Paytm & Xomato style rewards.
+                {t('rewards.heroBody')}
               </CustomText>
             </View>
           </View>
@@ -305,7 +308,7 @@ export default function MyRewardsScreen() {
           <View style={styles.heroBottom}>
             <View style={styles.walletBox}>
               <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.walletLabel}>
-                WALLET BALANCE
+                {t('rewards.walletBalance')}
               </CustomText>
               <View style={styles.balanceRow}>
                 <Image source={STAR_COIN_IMAGE} style={styles.balanceStarCoin} resizeMode="contain" />
@@ -313,14 +316,14 @@ export default function MyRewardsScreen() {
                   {formatAmount(coinTotal as number) ?? '0'}
                 </CustomText>
                 <CustomText variant="h6" style={styles.balanceUnit}>
-                  Coins
+                  {t('rewards.coins')}
                 </CustomText>
               </View>
             </View>
 
             <Pressable style={styles.redeemButton} onPress={handleRedeemPress}>
               <CustomText variant="h6" fontFamily={Fonts.inter.medium} style={styles.redeemButtonText}>
-                Redeem Coins
+                {t('rewards.redeemCoinsButton')}
               </CustomText>
               <Ionicons name="chevron-forward" size={moderateScale(15)} color="#5e3a00" />
             </Pressable>
@@ -342,7 +345,7 @@ export default function MyRewardsScreen() {
                   fontFamily={Fonts.inter.medium}
                   numberOfLine={1}
                   style={active ? [styles.tabText, styles.tabTextActive] : styles.tabText}>
-                  {item.label}
+                  {t(item.labelKey)}
                 </CustomText>
               </Pressable>
             );
@@ -354,7 +357,7 @@ export default function MyRewardsScreen() {
           <View style={styles.loadingWrap}>
             <ActivityIndicator size="large" color={Colors.brand} />
             <CustomText variant="h7" style={[externalUi.muted, styles.loadingText]}>
-              {isScratchTab ? 'Loading reward cards…' : 'Loading…'}
+              {isScratchTab ? t('rewards.loadingCards') : t('rewards.loading')}
             </CustomText>
           </View>
         ) : error ? (
@@ -363,8 +366,8 @@ export default function MyRewardsScreen() {
               {getApiErrorMessage(
                 error,
                 isScratchTab
-                  ? 'Could not load scratch cards'
-                  : 'Could not load transactions',
+                  ? t('rewards.loadCardsFailed')
+                  : t('rewards.loadTxnFailed'),
               )}
             </CustomText>
           </View>
@@ -372,8 +375,8 @@ export default function MyRewardsScreen() {
           pendingRows.length === 0 ? (
             <EmptyState
               icon="gift-outline"
-              title="No cards to scratch"
-              subtitle="New rewards appear here when issued by Ecoil team."
+              title={t('rewards.emptyScratchTitle')}
+              subtitle={t('rewards.emptyScratchSub')}
             />
           ) : (
             <View style={styles.grid}>
@@ -392,8 +395,8 @@ export default function MyRewardsScreen() {
           earnedRows.length === 0 ? (
             <EmptyState
               icon="sparkles-outline"
-              title="No coins earned yet"
-              subtitle="Scratch a card to see coins credited here."
+              title={t('rewards.emptyEarnedTitle')}
+              subtitle={t('rewards.emptyEarnedSub')}
             />
           ) : (
             <View style={styles.txnList}>
@@ -405,8 +408,8 @@ export default function MyRewardsScreen() {
         ) : redeemRows.length === 0 ? (
           <EmptyState
             icon="cash-outline"
-            title="No redemptions yet"
-            subtitle="Tap Redeem coins above to request a payout."
+            title={t('rewards.emptyRedeemTitle')}
+            subtitle={t('rewards.emptyRedeemSub')}
           />
         ) : (
           <View style={styles.txnList}>
@@ -432,27 +435,27 @@ export default function MyRewardsScreen() {
         <Pressable style={styles.modalBackdrop} onPress={() => setRedeemOpen(false)}>
           <Pressable style={styles.redeemForm} onPress={e => e.stopPropagation()}>
             <CustomText variant="h5" fontFamily={Fonts.inter.bold}>
-              Redeem coins
+              {t('rewards.redeemTitle')}
             </CustomText>
             <CustomText variant="h7" style={styles.redeemHint}>
-              Your full wallet balance will be redeemed. Admin approval is required before payout.
+              {t('rewards.redeemBody')}
             </CustomText>
             <View style={styles.redeemAmountBox}>
               <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.fieldLabel}>
-                Redeem amount
+                {t('rewards.redeemAmount')}
               </CustomText>
               <CustomText variant="h4" fontFamily={Fonts.inter.bold} style={styles.redeemAmountValue}>
-                {coinTotal ?? 0} coins
+                {t('scratch.coinsN', { n: coinTotal ?? 0 })}
               </CustomText>
             </View>
             <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.fieldLabel}>
-              Description
+              {t('rewards.description')}
             </CustomText>
             <TextInput
               style={[styles.input, styles.textArea]}
               value={redeemDesc}
               onChangeText={setRedeemDesc}
-              placeholder="Reason for redeem"
+              placeholder={t('rewards.reasonPlaceholder')}
               multiline
             />
             {redeemFormError ? (
@@ -463,7 +466,7 @@ export default function MyRewardsScreen() {
             <View style={styles.redeemActions}>
               <Pressable style={styles.cancelBtn} onPress={() => setRedeemOpen(false)}>
                 <CustomText variant="h7" fontFamily={Fonts.inter.bold}>
-                  Cancel
+                  {t('rewards.cancel')}
                 </CustomText>
               </Pressable>
               <Pressable
@@ -471,7 +474,7 @@ export default function MyRewardsScreen() {
                 disabled={redeemMutation.isPending}
                 onPress={() => void submitRedeem()}>
                 <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.submitBtnText}>
-                  {redeemMutation.isPending ? 'Submitting…' : 'Submit'}
+                  {redeemMutation.isPending ? t('rewards.submitting') : t('rewards.submit')}
                 </CustomText>
               </Pressable>
             </View>

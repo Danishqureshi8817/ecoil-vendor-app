@@ -6,6 +6,7 @@ import {Fonts} from '@/constants/fonts';
 import {theme} from '@/constants/theme';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import {RFValue} from 'react-native-responsive-fontsize';
+import {useTranslation} from '@/i18n/useTranslation';
 
 export type ServiceStep = 'list' | 'suppliers' | 'form';
 
@@ -14,10 +15,11 @@ type Props = {
 };
 
 export function ServiceStepNav({step}: Props) {
+  const {t} = useTranslation();
   const steps: {key: ServiceStep; num: number; label: string}[] = [
-    {key: 'list', num: 1, label: 'Service'},
-    {key: 'suppliers', num: 2, label: 'Partners'},
-    {key: 'form', num: 3, label: 'Form'},
+    {key: 'list', num: 1, label: t('services.stepService')},
+    {key: 'suppliers', num: 2, label: t('services.stepPartners')},
+    {key: 'form', num: 3, label: t('services.stepForm')},
   ];
 
   return (

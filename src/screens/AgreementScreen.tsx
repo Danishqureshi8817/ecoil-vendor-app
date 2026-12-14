@@ -7,6 +7,7 @@ import {
   fetchAgreement,
 } from '@/api/agreementApi';
 import { Colors } from '@/constants/colors';
+import { useTranslation } from '@/i18n/useTranslation';
 import { ExternalLayout } from '@/layouts/ExternalLayout';
 import { StackNav } from '@/navigations/NavigationKeys';
 import { useAuthStore } from '@/states/authStore';
@@ -36,6 +37,7 @@ function stripHtml(html: string): string {
 }
 
 export default function AgreementScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const userId = vendorUserId(user);
   const { toastSuccess } = useToastMessage();
@@ -54,7 +56,7 @@ export default function AgreementScreen() {
         setContent(data.content);
         setStatus(data.status);
       } catch (err) {
-        setError(getApiErrorMessage(err, 'Could not load agreement'));
+        setError(getApiErrorMessage(err, t('agreement.loadFailed')));
         setContent('');
       } finally {
         setLoading(false);
@@ -74,9 +76,9 @@ export default function AgreementScreen() {
     try {
       await acceptAgreement(userId);
       setStatus(1);
-      toastSuccess('Agreement accepted successfully.');
+      toastSuccess(t('agreement.accepted'));
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not accept agreement'));
+      setError(getApiErrorMessage(err, t('agreement.acceptFailed')));
     } finally {
       setActionLoading(false);
     }
@@ -89,7 +91,7 @@ export default function AgreementScreen() {
       const res = await emailAgreement(userId);
       toastSuccess(res.message);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not send agreement email'));
+      setError(getApiErrorMessage(err, t('agreement.emailFailed')));
     } finally {
       setActionLoading(false);
     }
@@ -99,13 +101,13 @@ export default function AgreementScreen() {
 
   return (
     <Container fullScreen statusBarStyle='light-content'>
-      <AppBar title="Agreement" leading='menu' />
+      <AppBar title={t('screen.agreement')} leading='menu' />
       <ScrollView contentContainerStyle={screen.scroll} showsVerticalScrollIndicator={false}>
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator color={Colors.brand} />
             <CustomText variant="h7" style={styles.muted}>
-              Loading agreement…
+              {t('agreement.loading')}
             </CustomText>
           </View>
         ) : null}
@@ -115,7 +117,7 @@ export default function AgreementScreen() {
         {!loading && !error && plainContent === '' ? (
           <View style={card.base}>
             <CustomText variant="h7" style={styles.warn}>
-              Your agreement is not available for now. Contact the support team.
+              {t('agreement.unavailable')}
             </CustomText>
           </View>
         ) : null}
@@ -130,13 +132,13 @@ export default function AgreementScreen() {
             <View style={styles.actions}>
               {status === 0 ? (
                 <PrimaryButton
-                  buttonText={actionLoading ? 'Please wait…' : 'Accept'}
+                  buttonText={actionLoading ? t('agreement.pleaseWait') : t('agreement.accept')}
                   onPress={() => void handleAccept()}
                   disabled={actionLoading}
                 />
               ) : (
                 <PrimaryButton
-                  buttonText={actionLoading ? 'Please wait…' : 'Get on email'}
+                  buttonText={actionLoading ? t('agreement.pleaseWait') : t('agreement.getOnEmail')}
                   onPress={() => void handleEmail()}
                   disabled={actionLoading}
                 />

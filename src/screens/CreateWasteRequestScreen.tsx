@@ -1,5 +1,6 @@
 import AppBar from '@/components/global/AppBar';
 import {Container} from '@/components/global/Container';
+import {useTranslation} from '@/i18n/useTranslation';
 import CustomText from '@/components/global/CustomText';
 import {
   parseWasteCategories,
@@ -87,14 +88,18 @@ function formStateFromRoute(
   };
 }
 
-function assignOptionLabel(option: AssignOption): string {
+function assignOptionLabel(
+  option: AssignOption,
+  myselfLabel: string,
+): string {
   if (option.id === WASTE_ASSIGN_MYSELF_ID) {
-    return option.name;
+    return myselfLabel;
   }
   return option.mobile ? `${option.name} (${option.mobile})` : option.name;
 }
 
 export default function CreateWasteRequestScreen({route}: Props) {
+  const {t} = useTranslation();
   const editRequest = route.params?.request;
   const isEdit = Boolean(editRequest);
   const isOutletMode = route.params?.mode === 'outlet';
@@ -235,22 +240,22 @@ export default function CreateWasteRequestScreen({route}: Props) {
 
   const selectedVendorLabel = useMemo(() => {
     const match = vendors.find(vendor => vendor.id === vendorId);
-    return match?.firm_name ?? (vendorId ? vendorId : 'Select outlet');
-  }, [vendorId, vendors]);
+    return match?.firm_name ?? (vendorId ? vendorId : t('createWaste.selectOutlet'));
+  }, [vendorId, vendors, t]);
 
   const selectedAssignLabel = useMemo(() => {
     const match = assignOptions.find(option => option.id === assignToUserId);
     if (match) {
-      return assignOptionLabel(match);
+      return assignOptionLabel(match, t('common.myself'));
     }
     const fromRequest = wasteAssignToUserName(editRequest);
     if (fromRequest) {
       return fromRequest;
     }
     return assignToUserId === WASTE_ASSIGN_MYSELF_ID
-      ? MYSELF_OPTION.name
-      : 'Select user';
-  }, [assignOptions, assignToUserId, editRequest]);
+      ? t('common.myself')
+      : t('createWaste.selectUser');
+  }, [assignOptions, assignToUserId, editRequest, t]);
 
   const toggleCategory = useCallback((categoryId: string) => {
     setSelectedCategoryIds(prev => {
@@ -327,12 +332,12 @@ export default function CreateWasteRequestScreen({route}: Props) {
             variant="h7"
             fontFamily={Fonts.montserrat.medium}
             style={selected ? styles.modalOptionTextSelected : styles.modalOptionText}>
-            {assignOptionLabel(item)}
+            {assignOptionLabel(item, t('common.myself'))}
           </CustomText>
         </Pressable>
       );
     },
-    [assignToUserId],
+    [assignToUserId, t],
   );
 
   const vendorKeyExtractor = useCallback(
@@ -352,17 +357,17 @@ export default function CreateWasteRequestScreen({route}: Props) {
     if (!resolvedVendorId) {
       setFormError(
         isOutletMode
-          ? 'No linked scrap vendor found'
-          : 'Please select an outlet',
+          ? t('createWaste.noLinkedScrapVendor')
+          : t('createWaste.pleaseSelectOutlet'),
       );
       return;
     }
     if (selectedCategoryIds.length === 0) {
-      setFormError('Please select at least one waste category');
+      setFormError(t('createWaste.pleaseSelectCategory'));
       return;
     }
     if (canAssignUsers && assignToUserId === '') {
-      setFormError('Please select a user to assign');
+      setFormError(t('createWaste.pleaseSelectUser'));
       return;
     }
 
@@ -420,7 +425,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
   return (
     <Container fullScreen statusBarStyle="light-content">
       <AppBar
-        title={isEdit ? 'Edit Waste Request' : 'New Waste Request'}
+        title={isEdit ? t('createWaste.titleEdit') : t('createWaste.titleNew')}
         leading="back"
         onLeadingPress={handleBack}
       />
@@ -436,7 +441,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Outlet
+                {t('createWaste.outlet')}
               </CustomText>
               <Pressable
                 style={({pressed}) => [
@@ -471,7 +476,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={[styles.fieldLabel, styles.categoryLabel]}>
-                Assign To User
+                {t('createWaste.assignToUser')}
               </CustomText>
               <Pressable
                 style={({pressed}) => [styles.vendorField, pressed && styles.pressed]}
@@ -497,7 +502,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
             variant="h7"
             fontFamily={Fonts.montserrat.medium}
             style={[styles.fieldLabel, styles.categoryLabel]}>
-            Waste Categories
+            {t('createWaste.categories')}
           </CustomText>
 
           {loadingOptions ? (
@@ -507,7 +512,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.regular}
                 style={styles.loadingText}>
-                Loading options…
+                {t('createWaste.loadingOptions')}
               </CustomText>
             </View>
           ) : categories.length === 0 ? (
@@ -515,7 +520,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
               variant="h7"
               fontFamily={Fonts.montserrat.regular}
               style={styles.emptyCategories}>
-              No waste categories available.
+              {t('createWaste.noCategories')}
             </CustomText>
           ) : (
             <View style={serviceUi.checkboxGroup}>
@@ -575,7 +580,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.submitText}>
-                {isEdit ? 'Update Request' : 'Submit Request'}
+                {isEdit ? t('createWaste.update') : t('createWaste.submit')}
               </CustomText>
             )}
           </Pressable>
@@ -595,7 +600,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
               variant="h6"
               fontFamily={Fonts.montserrat.bold}
               style={styles.modalTitle}>
-              {isOutletMode ? 'Select scrap vendor' : 'Select outlet'}
+              {isOutletMode ? t('createWaste.selectScrapVendor') : t('createWaste.selectOutlet')}
             </CustomText>
             {vendorsQuery.isLoading ? (
               <ActivityIndicator color={Colors.brand} style={styles.modalLoader} />
@@ -605,8 +610,8 @@ export default function CreateWasteRequestScreen({route}: Props) {
                 fontFamily={Fonts.montserrat.regular}
                 style={styles.emptyCategories}>
                 {isOutletMode
-                  ? 'No linked scrap vendors found.'
-                  : 'No linked vendors found.'}
+                  ? t('createWaste.noLinkedScrapVendors')
+                  : t('createWaste.noLinkedVendors')}
               </CustomText>
             ) : (
               <FlatList
@@ -638,7 +643,7 @@ export default function CreateWasteRequestScreen({route}: Props) {
                 variant="h6"
                 fontFamily={Fonts.montserrat.bold}
                 style={styles.modalTitle}>
-                Assign to user
+                {t('createWaste.assignSheetTitle')}
               </CustomText>
               {assignUsersQuery.isLoading ? (
                 <ActivityIndicator color={Colors.brand} style={styles.modalLoader} />

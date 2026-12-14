@@ -1,11 +1,12 @@
 import CustomText from '@/components/global/CustomText';
 import { Colors } from '@/constants/colors';
 import { Fonts } from '@/constants/fonts';
+import { useTranslation } from '@/i18n/useTranslation';
 import { moderateScale, moderateScaleVertical } from '@/utils/responsiveSize';
 import { goBack } from '@/utils/NavigationUtils';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { memo } from 'react';
-import { Platform, StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,6 +40,7 @@ function AppBar({
 }: Props) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  const { t } = useTranslation();
 
   function handleLeadingPress() {
     if (onLeadingPress) {
@@ -52,13 +54,15 @@ function AppBar({
     }
   }
 
+  const a11yLabel =
+    leading === 'back'
+      ? t('a11y.goBack')
+      : leading === 'menu'
+        ? t('a11y.openMenu')
+        : t('a11y.close');
+
   return (
     <>
-      {/* <StatusBar
-        barStyle="light-content"
-        backgroundColor="transparent"
-        translucent={Platform.OS === 'android'}
-      /> */}
       <View
         style={[styles.gradient, { paddingTop: moderateScaleVertical(insets.top) }]}>
         <LinearGradient
@@ -68,11 +72,10 @@ function AppBar({
           style={StyleSheet.absoluteFill}
         />
 
-        {/* Leading button — back, menu, or close */}
         <TouchableOpacity
           onPress={handleLeadingPress}
           style={styles.leadingBtn}
-          accessibilityLabel={leading === 'back' ? 'Go back' : leading === 'menu' ? 'Open menu' : 'Close'}
+          accessibilityLabel={a11yLabel}
           activeOpacity={0.85}>
           <Ionicons
             name={leading === 'back' ? 'arrow-back' : leading === 'menu' ? 'menu' : 'close'}
@@ -81,7 +84,6 @@ function AppBar({
           />
         </TouchableOpacity>
 
-        {/* Title */}
         <View style={[styles.titleWrap, centerTitle && styles.titleWrapCentered]}>
           <CustomText
             numberOfLine={1}
@@ -92,7 +94,6 @@ function AppBar({
           </CustomText>
         </View>
 
-        {/* Trailing — icon or balanced spacer */}
         {trailing ? (
           <View style={styles.leadingBtn}>{trailing}</View>
         ) : (

@@ -1,19 +1,22 @@
 import {resolvePostSplashRoute} from '@/utils/postSplashNavigation';
+import {useTranslation} from '@/i18n/useTranslation';
 import React, {useEffect} from 'react';
 import {Image, StatusBar, StyleSheet, View} from 'react-native';
 import {Colors} from '@/constants/colors';
 
 export default function Splash() {
+  const {t} = useTranslation();
+
   useEffect(() => {
     let cancelled = false;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       if (!cancelled) {
         void resolvePostSplashRoute();
       }
     }, 2000);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, []);
 
@@ -24,7 +27,7 @@ export default function Splash() {
         source={require('@/assets/images/Splash.png')}
         style={styles.image}
         resizeMode="cover"
-        accessibilityLabel="Ecoil — Good oil, good food, good life"
+        accessibilityLabel={t('splash.a11y')}
       />
     </View>
   );

@@ -5,6 +5,7 @@ import Body from '@/components/global/Body';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
 import {theme} from '@/constants/theme';
+import {useTranslation} from '@/i18n/useTranslation';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -16,54 +17,47 @@ const PHONE = '18008903841';
 const WEBSITE = 'https://www.ecoil.in';
 
 const COLLECT_ITEMS = [
-  'Name',
-  'Email Address',
-  'Mobile Number',
-  'Pickup Address',
-  'Device Information',
-  'Usage & Diagnostic Data',
+  'privacy.collect.name',
+  'privacy.collect.email',
+  'privacy.collect.mobile',
+  'privacy.collect.address',
+  'privacy.collect.device',
+  'privacy.collect.usage',
 ] as const;
 
 const USE_ITEMS = [
-  'Provide and manage our services',
-  'Schedule collection requests',
-  'Contact you regarding your requests',
-  'Improve app performance and user experience',
-  'Comply with legal obligations',
+  'privacy.use.provide',
+  'privacy.use.schedule',
+  'privacy.use.contact',
+  'privacy.use.improve',
+  'privacy.use.legal',
 ] as const;
 
 const PERMISSION_ITEMS: {
-  title: string;
-  body: string;
+  titleKey: string;
+  bodyKey: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
 }[] = [
   {
-    title: 'Camera',
-    body: 'To capture images related to collection requests.',
+    titleKey: 'privacy.permCameraTitle',
+    bodyKey: 'privacy.permCameraBody',
     icon: 'camera-outline',
   },
   {
-    title: 'Photos',
-    body: 'To choose images via the system photo picker for upload (no full gallery access).',
+    titleKey: 'privacy.permPhotosTitle',
+    bodyKey: 'privacy.permPhotosBody',
     icon: 'images-outline',
   },
   {
-    title: 'Notifications',
-    body: 'To send pickup status and important service updates.',
+    titleKey: 'privacy.permNotificationsTitle',
+    bodyKey: 'privacy.permNotificationsBody',
     icon: 'notifications-outline',
   },
 ];
 
-const DELETE_STEPS = [
-  'Using the Delete Account option available in the Ecoil mobile application (if available), or',
-  'Sending an account deletion request to arises.org@gmail.com.',
-] as const;
+const DELETE_STEPS = ['privacy.deleteStep1', 'privacy.deleteStep2'] as const;
 
-const AFTER_VERIFY = [
-  'Your account and personal information will be permanently deleted from our active systems.',
-  'Some information may be retained where required by applicable laws or regulatory obligations.',
-  'Once deleted, your account cannot be recovered.',
-] as const;
+const AFTER_VERIFY = ['privacy.after1', 'privacy.after2', 'privacy.after3'] as const;
 
 function PolicyCard({
   icon,
@@ -90,6 +84,7 @@ function PolicyCard({
 }
 
 function BulletList({items}: {items: readonly string[]}) {
+  const {t} = useTranslation();
   return (
     <View style={styles.list}>
       {items.map(item => (
@@ -98,7 +93,7 @@ function BulletList({items}: {items: readonly string[]}) {
             <Ionicons name="checkmark" size={moderateScale(10)} color={Colors.brand} />
           </View>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.para}>
-            {item}
+            {t(item)}
           </CustomText>
         </View>
       ))}
@@ -140,9 +135,10 @@ function ContactLink({
 }
 
 export default function PrivacyPolicyScreen() {
+  const {t} = useTranslation();
   return (
     <Container fullScreen statusBarStyle="light-content">
-      <AppBar title="Privacy Policy" leading="menu" />
+      <AppBar title={t('screen.privacyPolicy')} leading="menu" />
       <Body contentContainerStyle={styles.content} backgroundColor="#F3F6F4">
         <View style={styles.heroCard}>
           <View style={styles.heroTop}>
@@ -157,7 +153,7 @@ export default function PrivacyPolicyScreen() {
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.heroBadgeText}
                 numberOfLines={1}>
-                Your privacy matters
+                {t('privacy.badge')}
               </CustomText>
             </View>
             <View style={styles.updatedPill}>
@@ -166,23 +162,21 @@ export default function PrivacyPolicyScreen() {
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.updatedText}
                 numberOfLines={1}>
-                Updated July 2026
+                {t('privacy.updated')}
               </CustomText>
             </View>
           </View>
           <CustomText variant="h5" fontFamily={Fonts.montserrat.bold} style={styles.heroTitle}>
-            Privacy Policy
+            {t('privacy.title')}
           </CustomText>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.heroIntro}>
-            KNP Arises Green Energy Pvt. Ltd. ("Company", "We", "Us", "Our") respects your privacy.
-            This policy explains how we collect, use, and protect your information in the Ecoil
-            Mobile Application (Android & iOS) and on our website.
+            {t('privacy.heroIntro')}
           </CustomText>
         </View>
 
-        <PolicyCard icon="document-text-outline" title="Information We Collect">
+        <PolicyCard icon="document-text-outline" title={t('privacy.collectTitle')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.lead}>
-            We may collect the following information:
+            {t('privacy.collectLead')}
           </CustomText>
           <View style={styles.chipWrap}>
             {COLLECT_ITEMS.map(item => (
@@ -192,27 +186,27 @@ export default function PrivacyPolicyScreen() {
                   fontFamily={Fonts.montserrat.medium}
                   style={styles.chipText}
                   numberOfLines={2}>
-                  {item}
+                  {t(item)}
                 </CustomText>
               </View>
             ))}
           </View>
         </PolicyCard>
 
-        <PolicyCard icon="construct-outline" title="How We Use Your Information">
+        <PolicyCard icon="construct-outline" title={t('privacy.useTitle')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.lead}>
-            We use your information to:
+            {t('privacy.useLead')}
           </CustomText>
           <BulletList items={USE_ITEMS} />
         </PolicyCard>
 
-        <PolicyCard icon="phone-portrait-outline" title="Mobile Permissions">
+        <PolicyCard icon="phone-portrait-outline" title={t('privacy.permissionsTitle')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.lead}>
-            The Ecoil App may request the following permissions:
+            {t('privacy.permissionsLead')}
           </CustomText>
           <View style={styles.permissionList}>
             {PERMISSION_ITEMS.map(item => (
-              <View key={item.title} style={styles.permissionRow}>
+              <View key={item.titleKey} style={styles.permissionRow}>
                 <View style={styles.permissionIcon}>
                   <Ionicons name={item.icon} size={moderateScale(16)} color={Colors.brand} />
                 </View>
@@ -221,13 +215,13 @@ export default function PrivacyPolicyScreen() {
                     variant="h7"
                     fontFamily={Fonts.montserrat.semiBold}
                     style={styles.permissionTitle}>
-                    {item.title}
+                    {t(item.titleKey)}
                   </CustomText>
                   <CustomText
                     variant="h7"
                     fontFamily={Fonts.montserrat.regular}
                     style={styles.permissionBody}>
-                    {item.body}
+                    {t(item.bodyKey)}
                   </CustomText>
                 </View>
               </View>
@@ -236,64 +230,61 @@ export default function PrivacyPolicyScreen() {
           <View style={styles.noteBox}>
             <Ionicons name="information-circle-outline" size={moderateScale(16)} color={Colors.brand} />
             <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.noteText}>
-              Permissions are requested only when required and can be managed through your device
-              settings.
+              {t('privacy.permissionsNote')}
             </CustomText>
           </View>
         </PolicyCard>
 
-        <PolicyCard icon="lock-closed-outline" title="Data Security">
+        <PolicyCard icon="lock-closed-outline" title={t('privacy.securityTitle')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.para}>
-            We use reasonable security measures to protect your personal information. However, no
-            method of electronic storage or internet transmission is completely secure.
+            {t('privacy.securityBody')}
           </CustomText>
         </PolicyCard>
 
-        <PolicyCard icon="trash-outline" title="Account Deletion">
+        <PolicyCard icon="trash-outline" title={t('privacy.deleteTitle')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.lead}>
-            You may request permanent deletion of your Ecoil account at any time.
+            {t('privacy.deleteLead')}
           </CustomText>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.subhead}>
-            You can delete your account by:
+            {t('privacy.deleteHow')}
           </CustomText>
           <BulletList items={DELETE_STEPS} />
           <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.subhead}>
-            After verification:
+            {t('privacy.afterVerify')}
           </CustomText>
           <BulletList items={AFTER_VERIFY} />
         </PolicyCard>
 
-        <PolicyCard icon="refresh-outline" title="Changes to this Privacy Policy">
+        <PolicyCard icon="refresh-outline" title={t('privacy.changesTitle')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.para}>
-            We may update this Privacy Policy from time to time. Any changes will be posted within
-            the application and/or on our website.
+            {t('privacy.changesBody')}
           </CustomText>
         </PolicyCard>
 
-        <PolicyCard icon="mail-outline" title="Contact Us">
+        <PolicyCard icon="mail-outline" title={t('privacy.contactTitle')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.lead}>
-            If you have any questions or wish to request account deletion, contact us:
+            {t('privacy.contactLead')}
           </CustomText>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.bold} style={styles.company}>
-            KNP Arises Green Energy Pvt. Ltd.
+            {t('privacy.company')}
           </CustomText>
 
           <View style={styles.contactStack}>
             <ContactLink
               icon="mail-outline"
-              hint="Email"
+              hint={t('privacy.contactEmail')}
               label={EMAIL}
               onPress={() => void Linking.openURL(`mailto:${EMAIL}`)}
             />
             <ContactLink
               icon="globe-outline"
-              hint="Website"
+              hint={t('privacy.contactWebsite')}
               label="www.ecoil.in"
               onPress={() => void Linking.openURL(WEBSITE)}
             />
             <ContactLink
               icon="call-outline"
-              hint="Phone"
+              hint={t('privacy.contactPhone')}
               label={PHONE}
               onPress={() => void Linking.openURL(`tel:${PHONE}`)}
             />

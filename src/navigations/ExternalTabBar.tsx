@@ -12,12 +12,14 @@ import CollectRequestListScreen from '@/screens/CollectRequestListScreen';
 import CounterCollectionListScreen from '@/screens/CounterCollectionListScreen';
 import ProfileScreen from '@/screens/Profile';
 import type { MainTabParamList } from '@/navigations/NavigationKeys';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 type Props = { onTabChange?: (name: string) => void };
 
 export default function ExternalTabBar({ onTabChange }: Props) {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const parentCounter = isParentCounter(user);
   const scrapVendor = hasScrapVendorAccess(user);
@@ -42,13 +44,13 @@ export default function ExternalTabBar({ onTabChange }: Props) {
       <Tab.Screen
         name={TabNav.Home}
         component={HomeScreen}
-        options={{ tabBarLabel: 'Home' }}
+        options={{ tabBarLabel: t('tab.home') }}
       />
       {!scrapVendor ? (
         <Tab.Screen
           name={TabNav.Services}
           component={ServiceManagementScreen}
-          options={{ tabBarLabel: 'Services' }}
+          options={{ tabBarLabel: t('tab.services') }}
         />
       ) : null}
       {!scrapVendor ? (
@@ -56,20 +58,20 @@ export default function ExternalTabBar({ onTabChange }: Props) {
           <Tab.Screen
             name={TabNav.CountersCollection}
             component={CounterCollectionListScreen}
-            options={{ tabBarLabel: 'Counters' }}
+            options={{ tabBarLabel: t('tab.counters') }}
           />
         ) : (
           <Tab.Screen
             name={TabNav.Requests}
             component={CollectRequestListScreen}
-            options={{ tabBarLabel: 'Requests' }}
+            options={{ tabBarLabel: t('tab.requests') }}
           />
         )
       ) : null}
       <Tab.Screen
         name={TabNav.Profile}
         component={ProfileScreen}
-        options={{ tabBarLabel: 'Profile' }}
+        options={{ tabBarLabel: t('tab.profile') }}
       />
     </Tab.Navigator>
   );

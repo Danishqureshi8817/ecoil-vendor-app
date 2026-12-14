@@ -2,6 +2,7 @@ import CustomText from '@/components/global/CustomText';
 import { Colors } from '@/constants/colors';
 import { Fonts } from '@/constants/fonts';
 import { mergeProfileUser, submitVendorProfile } from '@/api/profileApi';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/states/authStore';
 import { getApiErrorMessage } from '@/utils/getApiErrorMessage';
 import { patchStoredUser } from '@/utils/sessionStorage';
@@ -28,6 +29,7 @@ import Body from '@/components/global/Body';
 const PROFILE_TOP_ICON = require('@/assets/images/profileTopIcon.png');
 
 export default function ProfileScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const setUser = useAuthStore(s => s.setUser);
   const { toastSuccess, toastError } = useToastMessage();
@@ -43,16 +45,16 @@ export default function ProfileScreen() {
 
   async function handleSave() {
     if (!name.trim()) {
-      toastError('Contact Person name cannot be empty');
+      toastError(t('profile.nameRequired'));
       return;
     }
     if (!user) {
-      toastError('Please sign in again');
+      toastError(t('profile.signInAgain'));
       return;
     }
     const userId = vendorUserId(user);
     if (!userId || !storedMobile) {
-      toastError('Profile is incomplete. Please sign in again.');
+      toastError(t('profile.incomplete'));
       return;
     }
 
@@ -70,10 +72,10 @@ export default function ProfileScreen() {
       const nextUser = mergeProfileUser(user, payload);
       patchStoredUser(nextUser);
       setUser(nextUser);
-      toastSuccess('Profile updated successfully');
+      toastSuccess(t('profile.updated'));
       setTimeout(() => goBack(), 800);
     } catch (err) {
-      toastError(getApiErrorMessage(err, 'Could not update profile'));
+      toastError(getApiErrorMessage(err, t('profile.updateFailed')));
     } finally {
       setSaving(false);
     }
@@ -81,7 +83,7 @@ export default function ProfileScreen() {
 
   return (
     <Container fullScreen statusBarStyle="light-content">
-      <AppBar title="Profile" leading="menu" />
+      <AppBar title={t('screen.profile')} leading="menu" />
 
       <Body>
         <View style={styles.bannerRow}>
@@ -90,43 +92,43 @@ export default function ProfileScreen() {
           </View>
           <View style={styles.bannerCopy}>
             <CustomText variant="h5" fontFamily={Fonts.montserrat.semiBold} style={styles.bannerTitle}>
-              View / Change Profile
+              {t('profile.bannerTitle')}
             </CustomText>
             <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.bannerSubtitle}>
-              Update your contact information.
+              {t('profile.bannerSubtitle')}
             </CustomText>
           </View>
         </View>
 
         <View style={styles.cardContainer}>
           <OutlineInput
-            label="Contact Person"
+            label={t('profile.contactPerson')}
             value={name}
             onChangeText={setName}
-            placeholder="Enter contact person name"
+            placeholder={t('profile.namePlaceholder')}
           />
 
           <OutlineInput
-            label="Contact Person Mobile"
+            label={t('profile.contactPersonMobile')}
             value={storedMobile}
-            placeholder="Mobile number"
+            placeholder={t('profile.mobilePlaceholder')}
             keyboardType="numeric"
             editable={false}
           />
 
           <OutlineInput
-            label="Contact Person Email"
+            label={t('profile.contactPersonEmail')}
             value={email}
             onChangeText={setEmail}
-            placeholder="Enter email address"
+            placeholder={t('profile.emailPlaceholder')}
             keyboardType="email-address"
           />
 
           <OutlineInput
-            label="Contact person Designation"
+            label={t('profile.contactPersonDesignation')}
             value={designation}
             onChangeText={setDesignation}
-            placeholder="Enter designation"
+            placeholder={t('profile.designationPlaceholder')}
           />
 
           <View style={styles.securityBox}>
@@ -135,10 +137,10 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.securityTextWrap}>
               <CustomText style={styles.securityTitle}>
-                Keep your account secure.
+                {t('profile.securityTitle')}
               </CustomText>
               <CustomText style={styles.securitySub}>
-                Mobile number cannot be changed here. Contact support if you need help.
+                {t('profile.securityBody')}
               </CustomText>
             </View>
           </View>
@@ -156,7 +158,7 @@ export default function ProfileScreen() {
               <>
                 <Ionicons name="save-outline" size={18} color={Colors.white} style={{ marginRight: 8 }} />
                 <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.saveBtnText}>
-                  Save
+                  {t('common.save')}
                 </CustomText>
               </>
             )}
@@ -168,7 +170,7 @@ export default function ProfileScreen() {
             disabled={saving}
             activeOpacity={0.8}>
             <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.cancelBtnText}>
-              Cancel
+              {t('common.cancel')}
             </CustomText>
           </TouchableOpacity>
         </View>

@@ -1,5 +1,7 @@
 import AppBar from '@/components/global/AppBar';
 import {Container} from '@/components/global/Container';
+import {translate, useTranslation} from '@/i18n/useTranslation';
+import {useLanguageStore} from '@/states/languageStore';
 import CustomText from '@/components/global/CustomText';
 import {
   parseWasteCategories,
@@ -72,6 +74,11 @@ const PICTURE_KEYS: PictureKey[] = [
   'waste_picture4',
 ];
 
+/** Non-hook translator for module-level helpers (uses the current app language). */
+function tr(key: string, params?: Record<string, string | number>): string {
+  return translate(useLanguageStore.getState().language, key, params);
+}
+
 function emptyCategoryForm(waste_category_id: string): WasteCategorySubmitItem {
   return {
     waste_category_id,
@@ -109,9 +116,9 @@ function fromDocument(
 
 function showPermissionSettingsAlert(title: string, message: string) {
   Alert.alert(title, message, [
-    {text: 'Cancel', style: 'cancel'},
+    {text: tr('common.cancel'), style: 'cancel'},
     {
-      text: 'Open Settings',
+      text: tr('common.openSettings'),
       onPress: () => {
         void Linking.openSettings();
       },
@@ -133,7 +140,7 @@ async function pickFromGallery(slot: number): Promise<WastePicturePayload | null
   if (!result.errorCode) {
     const asset = result.assets?.[0];
     if (!asset?.uri) {
-      throw new Error('Could not read selected image');
+      throw new Error(tr('processWaste.errReadImage'));
     }
     const ext =
       asset.fileName?.split('.').pop() ||
@@ -163,7 +170,7 @@ async function pickFromGallery(slot: number): Promise<WastePicturePayload | null
   });
 
   if (localCopy.status === 'error') {
-    throw new Error(localCopy.copyError ?? 'Could not copy selected image');
+    throw new Error(localCopy.copyError ?? tr('processWaste.errCopyImage'));
   }
 
   return fromDocument(picked, localCopy.localUri, slot);
@@ -187,18 +194,18 @@ async function pickFromCamera(slot: number): Promise<WastePicturePayload | null>
   }
   if (result.errorCode === 'permission') {
     showPermissionSettingsAlert(
-      'Camera permission required',
-      'Please allow camera access in Settings to take waste pictures.',
+      tr('perm.cameraRequired'),
+      tr('perm.cameraAllowWaste'),
     );
     return null;
   }
   if (result.errorCode) {
-    throw new Error(result.errorMessage ?? 'Could not open camera');
+    throw new Error(result.errorMessage ?? tr('processWaste.errOpenCamera'));
   }
 
   const asset = result.assets?.[0];
   if (!asset?.uri) {
-    throw new Error('Could not read camera image');
+    throw new Error(tr('processWaste.errReadCamera'));
   }
 
   const ext =
@@ -213,6 +220,7 @@ async function pickFromCamera(slot: number): Promise<WastePicturePayload | null>
 }
 
 export default function ProcessWasteRequestScreen({route}: Props) {
+  const {t} = useTranslation();
   const request = route.params.request as WasteRequestRow;
   const user = useAuthStore(s => s.user);
   const completeMutation = useCompleteWasteRequest();
@@ -269,12 +277,12 @@ export default function ProcessWasteRequestScreen({route}: Props) {
     }
     const weight = Number(currentForm.weight);
     if (!currentForm.weight.trim() || Number.isNaN(weight) || weight <= 0) {
-      setError('Enter a valid weight greater than 0');
+      setError(t('processWaste.errWeight'));
       return false;
     }
     const hasPicture = PICTURE_KEYS.some(key => currentForm[key] != null);
     if (!hasPicture) {
-      setError('Add at least one waste picture');
+      setError(t('processWaste.errPicture'));
       return false;
     }
     setError('');
@@ -328,14 +336,14 @@ export default function ProcessWasteRequestScreen({route}: Props) {
       if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
         return;
       }
-      setError(getApiErrorMessage(err, 'Could not pick image'));
+      setError(getApiErrorMessage(err, t('processWaste.errPick')));
     }
   }
 
   async function onSubmit() {
     const collectionId = wasteCollectionId(request);
     if (!collectionId) {
-      setError('Missing waste_collection_id');
+      setError(t('processWaste.errMissingId'));
       return;
     }
 
@@ -345,14 +353,20 @@ export default function ProcessWasteRequestScreen({route}: Props) {
       if (!form.weight.trim() || Number.isNaN(weight) || weight <= 0) {
         setShowPreview(false);
         setStepIndex(i);
-        setError(`Enter a valid weight for ${categories[i]?.name ?? 'category'}`);
+        setError(
+          t('processWaste.errWeightFor', {
+            name: categories[i]?.name ?? t('processWaste.categoryFallback'),
+          }),
+        );
         return;
       }
       if (!PICTURE_KEYS.some(key => form[key] != null)) {
         setShowPreview(false);
         setStepIndex(i);
         setError(
-          `Add at least one picture for ${categories[i]?.name ?? 'category'}`,
+          t('processWaste.errPictureFor', {
+            name: categories[i]?.name ?? t('processWaste.categoryFallback'),
+          }),
         );
         return;
       }
@@ -362,7 +376,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
       const current = coords ?? (await getCurrentCoords());
       if (!current) {
         setError(
-          'Could not get current location. Please enable GPS and try again.',
+          t('processWaste.errLocation'),
         );
         return;
       }
@@ -378,26 +392,26 @@ export default function ProcessWasteRequestScreen({route}: Props) {
       });
       resetToDrawerScreen(StackNav.WasteRequests);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not submit Waste Request'));
+      setError(getApiErrorMessage(err, t('processWaste.errSubmit')));
     }
   }
 
   if (categories.length === 0) {
     return (
       <Container fullScreen statusBarStyle="light-content">
-        <AppBar title="Process Waste Request" leading="back" />
+        <AppBar title={t('processWaste.title')} leading="back" />
         <View style={styles.emptyWrap}>
           <CustomText
             variant="h6"
             fontFamily={Fonts.montserrat.semiBold}
             style={styles.emptyTitle}>
-            No waste categories found
+            {t('processWaste.noCategories')}
           </CustomText>
           <CustomText
             variant="h7"
             fontFamily={Fonts.montserrat.regular}
             style={styles.muted}>
-            This request has no waste categories to process.
+            {t('processWaste.noCategoriesBody')}
           </CustomText>
         </View>
       </Container>
@@ -407,7 +421,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
   return (
     <Container fullScreen statusBarStyle="light-content">
       <AppBar
-        title={isPreviewStep ? 'Preview & Submit' : 'Process Waste Request'}
+        title={isPreviewStep ? t('processWaste.previewTitle') : t('processWaste.title')}
         leading="back"
         onLeadingPress={onBack}
       />
@@ -440,7 +454,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.stepLabel}>
-                Category {stepIndex + 1} of {totalSteps}
+                {t('processWaste.categoryOf', {n: stepIndex + 1, m: totalSteps})}
               </CustomText>
             ) : null}
           </View>
@@ -470,14 +484,15 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                     variant="h7"
                     fontFamily={Fonts.montserrat.medium}
                     style={styles.previewWeight}>
-                    Weight: {form.weight} kg
+                    {t('processWaste.weightLine', {weight: form.weight})}
                   </CustomText>
                   <CustomText
                     variant="h7"
                     fontFamily={Fonts.montserrat.regular}
                     style={styles.muted}>
-                    Pictures:{' '}
-                    {PICTURE_KEYS.filter(k => form[k] != null).length} / 4
+                    {t('processWaste.picturesLine', {
+                      n: PICTURE_KEYS.filter(k => form[k] != null).length,
+                    })}
                   </CustomText>
                   <Pressable
                     onPress={() => {
@@ -489,7 +504,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                       variant="h7"
                       fontFamily={Fonts.montserrat.semiBold}
                       style={styles.editLinkText}>
-                      Edit
+                      {t('common.edit')}
                     </CustomText>
                   </Pressable>
                 </View>
@@ -501,7 +516,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Waste Category
+                {t('processWaste.category')}
               </CustomText>
               <View style={styles.readOnlyField}>
                 <CustomText
@@ -516,7 +531,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Weight (kg)
+                {t('processWaste.weightKg')}
               </CustomText>
               <TextInput
                 style={styles.input}
@@ -524,7 +539,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 onChangeText={text =>
                   updateCurrent({weight: text.replace(/[^0-9.]/g, '')})
                 }
-                placeholder="Enter weight"
+                placeholder={t('processWaste.enterWeight')}
                 placeholderTextColor={Colors.placeHolderColor}
                 keyboardType="decimal-pad"
               />
@@ -533,7 +548,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Waste Pictures
+                {t('processWaste.pictures')}
               </CustomText>
               <View style={styles.pictureGrid}>
                 {PICTURE_KEYS.map((key, index) => {
@@ -571,7 +586,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                             variant="h7"
                             fontFamily={Fonts.montserrat.medium}
                             style={styles.pictureHint}>
-                            Picture {index + 1}
+                            {t('processWaste.pictureN', {n: index + 1})}
                           </CustomText>
                         </View>
                       )}
@@ -594,7 +609,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
               variant="h7"
               fontFamily={Fonts.montserrat.semiBold}
               style={styles.secondaryBtnText}>
-              {isPreviewStep || stepIndex > 0 ? 'Back' : 'Cancel'}
+              {isPreviewStep || stepIndex > 0 ? t('common.back') : t('common.cancel')}
             </CustomText>
           </Pressable>
 
@@ -614,7 +629,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                   variant="h7"
                   fontFamily={Fonts.montserrat.bold}
                   style={styles.primaryBtnText}>
-                  Submit
+                  {t('common.submit')}
                 </CustomText>
               )}
             </Pressable>
@@ -629,7 +644,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.bold}
                 style={styles.primaryBtnText}>
-                {stepIndex < totalSteps - 1 ? 'Next' : 'Preview'}
+                {stepIndex < totalSteps - 1 ? t('common.next') : t('common.preview')}
               </CustomText>
             </Pressable>
           )}
@@ -649,7 +664,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
               variant="h6"
               fontFamily={Fonts.montserrat.bold}
               style={styles.sheetTitle}>
-              Add Waste Picture
+              {t('processWaste.addPicture')}
             </CustomText>
             <Pressable
               style={styles.sheetBtn}
@@ -659,7 +674,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.sheetBtnText}>
-                Take photo
+                {t('processWaste.takePhoto')}
               </CustomText>
             </Pressable>
             {/* Gallery — enable when required
@@ -671,7 +686,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.sheetBtnText}>
-                Choose from gallery
+                {t('processWaste.chooseGallery')}
               </CustomText>
             </Pressable>
             */}
@@ -682,7 +697,7 @@ export default function ProcessWasteRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.muted}>
-                Cancel
+                {t('common.cancel')}
               </CustomText>
             </Pressable>
           </View>

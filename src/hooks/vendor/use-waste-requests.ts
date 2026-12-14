@@ -8,11 +8,17 @@ import type {
   UpdateWasteRequestInput,
   WasteRequestListFilters,
 } from '@/api/wasteApi';
+import {translate} from '@/i18n/useTranslation';
 import vendorService from '@/services/vendor-service';
 import {useAuthStore} from '@/states/authStore';
+import {useLanguageStore} from '@/states/languageStore';
 import {getApiErrorMessage} from '@/utils/getApiErrorMessage';
 import {vendorUserId} from '@/utils/vendorUser';
 import {useToastMessage} from '@/utils/useToastMessage';
+
+function tr(key: string) {
+  return translate(useLanguageStore.getState().language, key);
+}
 
 /** Oil outlet → linked scrap vendors (same API as scrap outlet flow). */
 export function useOutletLinkedWasteVendors(enabled = true) {
@@ -26,7 +32,7 @@ export function useOutletLinkedWasteVendors(enabled = true) {
     meta: {
       onError: (error: unknown) => {
         toastError(
-          getApiErrorMessage(error, 'Could not load linked scrap vendors'),
+          getApiErrorMessage(error, tr('common.couldNotLoadLinkedScrapVendors')),
         );
       },
     },
@@ -60,7 +66,7 @@ export default function useWasteRequests(
     staleTime: 0,
     meta: {
       onError: (error: unknown) => {
-        toastError(getApiErrorMessage(error, 'Could not load waste requests'));
+        toastError(getApiErrorMessage(error, tr('wasteList.errLoad')));
       },
     },
   });
@@ -74,7 +80,7 @@ export function useCompleteWasteRequest() {
     mutationFn: (input: CompleteWasteRequestInput) =>
       vendorService.completeWasteRequest(input),
     onSuccess: () => {
-      toastSuccess('Waste Request completed');
+      toastSuccess(tr('wasteList.toastCompleted'));
       void queryClient.invalidateQueries({
         queryKey: [vendorService.queryKeys.wasteRequests],
       });
@@ -83,7 +89,7 @@ export function useCompleteWasteRequest() {
       });
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not complete waste request'));
+      toastError(getApiErrorMessage(error, tr('wasteList.errComplete')));
     },
   });
 }
@@ -98,7 +104,7 @@ export function useLinkedWasteVendors(enabled = true) {
     staleTime: 60_000,
     meta: {
       onError: (error: unknown) => {
-        toastError(getApiErrorMessage(error, 'Could not load vendors'));
+        toastError(getApiErrorMessage(error, tr('common.couldNotLoadVendors')));
       },
     },
   });
@@ -114,7 +120,7 @@ export function useLinkedWasteCategories(enabled = true) {
     staleTime: 60_000,
     meta: {
       onError: (error: unknown) => {
-        toastError(getApiErrorMessage(error, 'Could not load waste categories'));
+        toastError(getApiErrorMessage(error, tr('wasteList.errCategories')));
       },
     },
   });
@@ -142,11 +148,11 @@ export function useCreateWasteRequest() {
         vendorUserId: uid,
       }),
     onSuccess: () => {
-      toastSuccess('Waste collection request created');
+      toastSuccess(tr('wasteList.toastCreated'));
       invalidateWasteLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not create waste request'));
+      toastError(getApiErrorMessage(error, tr('wasteList.errCreate')));
     },
   });
 }
@@ -164,11 +170,11 @@ export function useUpdateWasteRequest() {
         vendorUserId: uid,
       }),
     onSuccess: () => {
-      toastSuccess('Waste collection request updated');
+      toastSuccess(tr('wasteList.toastUpdated'));
       invalidateWasteLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not update waste request'));
+      toastError(getApiErrorMessage(error, tr('wasteList.errUpdate')));
     },
   });
 }
@@ -181,11 +187,11 @@ export function useAssignWasteRequest() {
     mutationFn: (input: AssignWasteRequestInput) =>
       vendorService.assignWasteRequest(input),
     onSuccess: () => {
-      toastSuccess('Request assigned successfully');
+      toastSuccess(tr('common.requestAssigned'));
       invalidateWasteLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not reassign waste request'));
+      toastError(getApiErrorMessage(error, tr('wasteList.errReassign')));
     },
   });
 }
@@ -203,11 +209,11 @@ export function useDeleteWasteRequest() {
         vendorUserId: uid,
       }),
     onSuccess: () => {
-      toastSuccess('Waste collection request deleted');
+      toastSuccess(tr('wasteList.toastDeleted'));
       invalidateWasteLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not delete waste request'));
+      toastError(getApiErrorMessage(error, tr('wasteList.errDelete')));
     },
   });
 }
@@ -220,11 +226,11 @@ export function useCancelWasteRequest() {
     mutationFn: (input: CancelWasteRequestInput) =>
       vendorService.cancelWasteRequest(input),
     onSuccess: () => {
-      toastSuccess('Waste request cancelled');
+      toastSuccess(tr('wasteList.toastCancelled'));
       invalidateWasteLists(queryClient);
     },
     onError: (error: unknown) => {
-      toastError(getApiErrorMessage(error, 'Could not cancel waste request'));
+      toastError(getApiErrorMessage(error, tr('wasteList.errCancel')));
     },
   });
 }

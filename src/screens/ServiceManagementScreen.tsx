@@ -48,8 +48,7 @@ import { Fonts } from '@/constants/fonts';
 import LinearGradient from 'react-native-linear-gradient';
 import { Container } from '@/components/global/Container';
 import AppBar from '@/components/global/AppBar';
-
-const REQUEST_DETAILS_TITLE = 'Request Details';
+import { useTranslation } from '@/i18n/useTranslation';
 
 function PartnersEmptyState({
   serviceName,
@@ -58,6 +57,7 @@ function PartnersEmptyState({
   serviceName: string;
   city: string;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.partnersEmpty}>
       <View style={styles.partnersEmptyIcon}>
@@ -67,13 +67,13 @@ function PartnersEmptyState({
         variant="h6"
         fontFamily={Fonts.montserrat.bold}
         style={styles.partnersEmptyTitle}>
-        No local partners yet
+        {t('partner.noLocalTitle')}
       </CustomText>
       <CustomText
         variant="h7"
         fontFamily={Fonts.montserrat.regular}
         style={styles.partnersEmptySub}>
-        {`We could not find partners for ${serviceName} in ${city}. You can still apply through Ecoil above.`}
+        {t('partner.noLocalBody', { service: serviceName, city })}
       </CustomText>
     </View>
   );
@@ -86,6 +86,7 @@ function OfficialEcoilCard({
   loading: boolean;
   onApply: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.officialCard}>
       <LinearGradient
@@ -95,13 +96,13 @@ function OfficialEcoilCard({
         style={styles.officialCardGlow}
       />
       <CustomText variant="h7" fontFamily={Fonts.montserrat.bold} style={styles.officialLabel}>
-        OFFICIAL
+        {t('services.official')}
       </CustomText>
       <CustomText variant="h6" fontFamily={Fonts.montserrat.bold} style={styles.officialTitle}>
-        Apply through Ecoil
+        {t('services.applyThroughEcoil')}
       </CustomText>
       <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.officialSub}>
-        Submit your application with Ecoil support & tracking
+        {t('services.applyThroughEcoilSub')}
       </CustomText>
       <View style={styles.officialActions}>
         <Pressable
@@ -113,7 +114,7 @@ function OfficialEcoilCard({
           disabled={loading}
           onPress={onApply}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.applyText}>
-            {loading ? '…' : 'Apply'}
+            {loading ? '…' : t('services.apply')}
           </CustomText>
         </Pressable>
       </View>
@@ -172,16 +173,19 @@ function ServicesListHeader({
   onRefresh: () => void;
   isRefreshing: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <View>
       <ServiceStepNav step="list" />
       <View style={styles.listHeadRow}>
         <View style={styles.listHeadCopy}>
           <CustomText variant="h5" fontFamily={Fonts.montserrat.bold} style={styles.listHeadTitle}>
-            Our services
+            {t('services.heading')}
           </CustomText>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.listHeadSub}>
-            {isLoading ? 'Loading services…' : `${count} service${count === 1 ? '' : 's'} available`}
+            {isLoading
+              ? t('services.loading')
+              : t(count === 1 ? 'services.countOne' : 'services.countMany', { n: count })}
           </CustomText>
         </View>
         <Pressable
@@ -192,7 +196,7 @@ function ServicesListHeader({
             variant="h7"
             fontFamily={Fonts.montserrat.semiBold}
             style={styles.refreshBtnText}>
-            Refresh
+            {t('common.refresh')}
           </CustomText>
         </Pressable>
       </View>
@@ -201,6 +205,7 @@ function ServicesListHeader({
 }
 
 export default function ServiceManagementScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const queryClient = useQueryClient();
   const vendorCity = useMemo(() => vendorUserCity(user), [user]);
@@ -242,16 +247,19 @@ export default function ServiceManagementScreen() {
 
   const partnersStatusMessage = useMemo(() => {
     if (suppliersLoading) {
-      return 'Loading partners…';
+      return t('partner.loading');
     }
     if (!vendorCity) {
-      return 'Add city in your profile to see local partners';
+      return t('partner.addCity');
     }
     if (suppliers.length === 0) {
-      return `No partners in ${vendorCity} for this service yet`;
+      return t('partner.noneInCity', { city: vendorCity });
     }
-    return `${suppliers.length} partner${suppliers.length > 1 ? 's' : ''} in ${vendorCity}`;
-  }, [suppliersLoading, vendorCity, suppliers.length]);
+    return t(suppliers.length > 1 ? 'partner.countMany' : 'partner.countOne', {
+      n: suppliers.length,
+      city: vendorCity,
+    });
+  }, [suppliersLoading, vendorCity, suppliers.length, t]);
 
   const selectService = useCallback(async (service: PublicService) => {
     setSelected(service);
@@ -264,11 +272,11 @@ export default function ServiceManagementScreen() {
       setSuppliers(rows);
     } catch (err) {
       setSuppliers([]);
-      setError(getPublicApiError(err, 'Could not load suppliers for your city.'));
+      setError(getPublicApiError(err, t('services.loadSuppliersFailed')));
     } finally {
       setSuppliersLoading(false);
     }
-  }, [vendorCity]);
+  }, [vendorCity, t]);
 
   useEffect(() => {
     if (!pendingServiceId || isLoading || services.length === 0) {
@@ -292,8 +300,8 @@ export default function ServiceManagementScreen() {
       const data = await publicService.getServiceForm(selected.id);
       if (!isServiceFormAvailable(data)) {
         Alert.alert(
-          'Not available right now',
-          `Sorry, you cannot apply for ${selected.name} right now. Please try again later.`,
+          t('services.notAvailableTitle'),
+          t('services.notAvailableBody', { name: selected.name }),
         );
         return;
       }
@@ -301,8 +309,8 @@ export default function ServiceManagementScreen() {
       setStep('form');
     } catch {
       Alert.alert(
-        'Not available right now',
-        `Sorry, you cannot apply for ${selected.name} right now. Please try again later.`,
+        t('services.notAvailableTitle'),
+        t('services.notAvailableBody', { name: selected.name }),
       );
     } finally {
       setFormLoading(false);
@@ -336,13 +344,13 @@ export default function ServiceManagementScreen() {
 
   useLayoutEffect(() => {
     if (step === 'suppliers' && selected) {
-      setServiceHeader(REQUEST_DETAILS_TITLE, backToServices);
+      setServiceHeader(t('services.requestDetails'), backToServices);
     } else if (step === 'form' && selected) {
-      setServiceHeader(REQUEST_DETAILS_TITLE, backToSuppliers);
+      setServiceHeader(t('services.requestDetails'), backToSuppliers);
     } else {
       clearServiceHeader();
     }
-  }, [step, selected, setServiceHeader, clearServiceHeader, backToServices, backToSuppliers]);
+  }, [step, selected, setServiceHeader, clearServiceHeader, backToServices, backToSuppliers, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -358,7 +366,7 @@ export default function ServiceManagementScreen() {
     }
     const mobile = String(user.mobile ?? '').replace(/\D/g, '');
     if (mobile.length < 10) {
-      setError('Your profile mobile is missing. Sign in again.');
+      setError(t('services.mobileMissing'));
       return;
     }
 
@@ -383,11 +391,11 @@ export default function ServiceManagementScreen() {
       await queryClient.invalidateQueries({
         queryKey: [publicService.queryKeys.myApplications],
       });
-      toastSuccess('Application submitted successfully');
+      toastSuccess(t('services.submitted'));
       backToServices();
       navigate(StackNav.MyServiceRequests);
     } catch (err) {
-      setError(getPublicApiError(err, 'Could not submit application'));
+      setError(getPublicApiError(err, t('services.submitFailed')));
     } finally {
       setSaving(false);
     }
@@ -438,18 +446,18 @@ export default function ServiceManagementScreen() {
       <View style={[styles.emptyFill, { minHeight: emptyAreaMinHeight }]}>
         <EmptyState
           icon="grid-outline"
-          title="No services available"
-          subtitle="Pull down to refresh or tap Refresh"
+          title={t('services.emptyTitle')}
+          subtitle={t('services.emptySub')}
         />
       </View>
     );
-  }, [isLoading, emptyAreaMinHeight]);
+  }, [isLoading, emptyAreaMinHeight, t]);
 
   if (step === 'form' && form) {
     return (
       <Container fullScreen statusBarStyle='light-content'>
 
-        <AppBar title='Request Details' />
+        <AppBar title={t('services.requestDetails')} />
         <ScrollView
           contentContainerStyle={screen.scroll}
           showsVerticalScrollIndicator={false}
@@ -470,7 +478,7 @@ export default function ServiceManagementScreen() {
   if (step === 'suppliers' && selected) {
     return (
       <Container fullScreen statusBarStyle='light-content'>
-        <AppBar title='Request Details' />
+        <AppBar title={t('services.requestDetails')} />
 
         <ScrollView
           style={screen.pageBg}
@@ -481,7 +489,7 @@ export default function ServiceManagementScreen() {
           <ServiceStepNav step="suppliers" />
 
           <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.sectionEyebrow}>
-            SERVICE PARTNERS
+            {t('services.servicePartners')}
           </CustomText>
 
           <View style={styles.serviceHeadRow}>
@@ -522,7 +530,7 @@ export default function ServiceManagementScreen() {
             <>
               <View style={styles.sectionHead}>
                 <CustomText variant="h6" fontFamily={Fonts.montserrat.bold}>
-                  Local partners
+                  {t('partner.local')}
                 </CustomText>
                 <View style={styles.countBadge}>
                   <CustomText variant="h7" fontFamily={Fonts.montserrat.bold} style={styles.countText}>
@@ -549,7 +557,7 @@ export default function ServiceManagementScreen() {
   return (
     <Container fullScreen statusBarStyle='light-content'>
 
-      <AppBar title='Our Services' leading='menu' />
+      <AppBar title={t('services.title')} leading='menu' />
 
       <>
         <FlatList
@@ -590,7 +598,7 @@ export default function ServiceManagementScreen() {
                 variant="h5"
                 fontFamily={Fonts.inter.bold}
                 style={styles.loadingModalTitle}>
-                Opening application form
+                {t('services.openingForm')}
               </CustomText>
               {loadingServiceName ? (
                 <CustomText variant="h7" style={styles.muted} numberOfLine={2}>

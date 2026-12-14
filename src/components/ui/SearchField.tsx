@@ -5,6 +5,7 @@ import {moderateScale} from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, {useState} from 'react';
 import {StyleSheet, TextInput, View} from 'react-native';
+import {useTranslation} from '@/i18n/useTranslation';
 
 type Props = {
   value: string;
@@ -15,8 +16,9 @@ type Props = {
 export function SearchField({
   value,
   onChangeText,
-  placeholder = 'Search…',
+  placeholder,
 }: Props) {
+  const {t} = useTranslation();
   const [focused, setFocused] = useState(false);
 
   return (
@@ -33,7 +35,7 @@ export function SearchField({
         onChangeText={onChangeText}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('common.search')}
         placeholderTextColor={Colors.placeHolderColor}
         autoCapitalize="none"
         autoCorrect={false}

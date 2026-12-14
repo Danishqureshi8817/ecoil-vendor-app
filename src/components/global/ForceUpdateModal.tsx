@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, {memo} from 'react';
@@ -14,7 +15,9 @@ type Props = {
 };
 
 function ForceUpdateModal({visible, liveVersion, onUpdate}: Props) {
-  const storeLabel = Platform.OS === 'ios' ? 'App Store' : 'Play Store';
+  const {t} = useTranslation();
+  const storeLabel =
+    Platform.OS === 'ios' ? t('forceUpdate.appStore') : t('forceUpdate.playStore');
 
   return (
     <Modal
@@ -39,28 +42,27 @@ function ForceUpdateModal({visible, liveVersion, onUpdate}: Props) {
             fontFamily={Fonts.montserrat.semiBold}
             fontSize={RFValue(14)}
             style={styles.title}>
-            Update Required
+            {t('forceUpdate.title')}
           </CustomText>
 
           <CustomText
             fontFamily={Fonts.montserrat.regular}
             fontSize={RFValue(10)}
             style={styles.message}>
-            A new version ({liveVersion}) is available. Please update the app
-            from the {storeLabel} to continue using Ecoil.
+            {t('forceUpdate.message', {version: liveVersion, store: storeLabel})}
           </CustomText>
 
           <Pressable
             style={({pressed}) => [styles.updateBtn, pressed && styles.pressed]}
             onPress={onUpdate}
             accessibilityRole="button"
-            accessibilityLabel={`Update on ${storeLabel}`}>
+            accessibilityLabel={t('a11y.updateOnStore', {store: storeLabel})}>
             <Ionicons name="open-outline" size={18} color={Colors.white} />
             <CustomText
               fontFamily={Fonts.montserrat.semiBold}
               fontSize={RFValue(11)}
               style={styles.updateText}>
-              Update Now
+              {t('forceUpdate.updateNow')}
             </CustomText>
           </Pressable>
         </View>

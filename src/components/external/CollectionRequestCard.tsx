@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import type {CollectionRequestRow} from '@/api/collectionApi';
 import {
   collectionRequestId,
@@ -57,6 +58,7 @@ type Props = {
 };
 
 export function CollectionRequestCard({row, onPress}: Props) {
+  const {t} = useTranslation();
   const pickupDate = row.request_date ?? row.created_at ?? row.date ?? '';
   const filledDrums =
     row.actual_drums_qty_temp ?? row.actual_drums_qty ?? row.entered_drums_qty;
@@ -71,22 +73,22 @@ export function CollectionRequestCard({row, onPress}: Props) {
 
   const metaRows = [
     {
-      label: 'Oil weight (Kg)',
+      label: t('collectCard.oilWeight'),
       value:
         oilWeightKg != null && oilWeightKg !== ''
           ? Number(oilWeightKg).toFixed(2)
           : '—',
     },
     {
-      label: 'Filled Drums',
+      label: t('collectCard.filledDrums'),
       value: filledDrums != null ? String(filledDrums) : '—',
     },
     {
-      label: 'Empty Drums to Drop',
+      label: t('collectCard.emptyDrums'),
       value: emptyDrums != null ? String(emptyDrums) : '—',
     },
     {
-      label: 'Request ID',
+      label: t('collectCard.requestId'),
       value: displayRequestId(row),
     },
   ];
@@ -138,7 +140,7 @@ export function CollectionRequestCard({row, onPress}: Props) {
           <View style={styles.footer}>
             <Ionicons name="eye" size={moderateScale(18)} color={Colors.drawerGradientEnd} />
             <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.footerText}>
-              View details
+              {t('collectCard.viewDetails')}
             </CustomText>
           </View>
         </>

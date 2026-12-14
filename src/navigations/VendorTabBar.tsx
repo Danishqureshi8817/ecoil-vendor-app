@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import { Colors } from '@/constants/colors';
 import { Fonts } from '@/constants/fonts';
+import { useTranslation } from '@/i18n/useTranslation';
 import { moderateScale, moderateScaleVertical } from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -10,17 +11,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type TabIcon = React.ComponentProps<typeof Ionicons>['name'];
 
-const TAB_CONFIG: Record<string, { label: string; icon: TabIcon }> = {
-  Home: { label: 'Home', icon: 'home-outline' },
-  Services: { label: 'Services', icon: 'sunny-outline' },
-  Requests: { label: 'Requests', icon: 'document-text-outline' },
-  CountersCollection: { label: 'Counters', icon: 'stats-chart-outline' },
-  Profile: { label: 'Profile', icon: 'person-outline' },
+const TAB_CONFIG: Record<string, { labelKey: string; icon: TabIcon }> = {
+  Home: { labelKey: 'tab.home', icon: 'home-outline' },
+  Services: { labelKey: 'tab.services', icon: 'sunny-outline' },
+  Requests: { labelKey: 'tab.requests', icon: 'document-text-outline' },
+  CountersCollection: { labelKey: 'tab.counters', icon: 'stats-chart-outline' },
+  Profile: { labelKey: 'tab.profile', icon: 'person-outline' },
 };
 
 /** Vendor dashboard style — white bar, green top indicator on active tab */
 export function VendorTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const bottomPad = Math.max(insets.bottom, moderateScaleVertical(8));
 
   return (
@@ -32,7 +34,7 @@ export function VendorTabBar({ state, descriptors, navigation }: BottomTabBarPro
           options.tabBarLabel !== undefined &&
             typeof options.tabBarLabel === 'string'
             ? options.tabBarLabel
-            : TAB_CONFIG[route.name]?.label ?? route.name;
+            : t(TAB_CONFIG[route.name]?.labelKey ?? route.name);
 
         const iconName = TAB_CONFIG[route.name]?.icon ?? 'ellipse-outline';
         const color = focused ? Colors.brand : '#6b7280';

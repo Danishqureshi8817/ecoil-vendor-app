@@ -1,5 +1,7 @@
 import AppBar from '@/components/global/AppBar';
 import {Container} from '@/components/global/Container';
+import {translate, useTranslation} from '@/i18n/useTranslation';
+import {useLanguageStore} from '@/states/languageStore';
 import CustomText from '@/components/global/CustomText';
 import {
   parseScrapCategories,
@@ -72,6 +74,11 @@ const PICTURE_KEYS: PictureKey[] = [
   'scrap_picture4',
 ];
 
+/** Non-hook translator for module-level helpers (uses the current app language). */
+function tr(key: string, params?: Record<string, string | number>): string {
+  return translate(useLanguageStore.getState().language, key, params);
+}
+
 function emptyCategoryForm(scrap_category_id: string): ScrapCategorySubmitItem {
   return {
     scrap_category_id,
@@ -109,9 +116,9 @@ function fromDocument(
 
 function showPermissionSettingsAlert(title: string, message: string) {
   Alert.alert(title, message, [
-    {text: 'Cancel', style: 'cancel'},
+    {text: tr('common.cancel'), style: 'cancel'},
     {
-      text: 'Open Settings',
+      text: tr('common.openSettings'),
       onPress: () => {
         void Linking.openSettings();
       },
@@ -133,7 +140,7 @@ async function pickFromGallery(slot: number): Promise<ScrapPicturePayload | null
   if (!result.errorCode) {
     const asset = result.assets?.[0];
     if (!asset?.uri) {
-      throw new Error('Could not read selected image');
+      throw new Error(tr('processScrap.errReadImage'));
     }
     const ext =
       asset.fileName?.split('.').pop() ||
@@ -163,7 +170,7 @@ async function pickFromGallery(slot: number): Promise<ScrapPicturePayload | null
   });
 
   if (localCopy.status === 'error') {
-    throw new Error(localCopy.copyError ?? 'Could not copy selected image');
+    throw new Error(localCopy.copyError ?? tr('processScrap.errCopyImage'));
   }
 
   return fromDocument(picked, localCopy.localUri, slot);
@@ -187,18 +194,18 @@ async function pickFromCamera(slot: number): Promise<ScrapPicturePayload | null>
   }
   if (result.errorCode === 'permission') {
     showPermissionSettingsAlert(
-      'Camera permission required',
-      'Please allow camera access in Settings to take scrap pictures.',
+      tr('perm.cameraRequired'),
+      tr('perm.cameraAllowScrap'),
     );
     return null;
   }
   if (result.errorCode) {
-    throw new Error(result.errorMessage ?? 'Could not open camera');
+    throw new Error(result.errorMessage ?? tr('processScrap.errOpenCamera'));
   }
 
   const asset = result.assets?.[0];
   if (!asset?.uri) {
-    throw new Error('Could not read camera image');
+    throw new Error(tr('processScrap.errReadCamera'));
   }
 
   const ext =
@@ -213,6 +220,7 @@ async function pickFromCamera(slot: number): Promise<ScrapPicturePayload | null>
 }
 
 export default function ProcessScrapRequestScreen({route}: Props) {
+  const {t} = useTranslation();
   const request = route.params.request as ScrapRequestRow;
   const user = useAuthStore(s => s.user);
   const completeMutation = useCompleteScrapRequest();
@@ -269,12 +277,12 @@ export default function ProcessScrapRequestScreen({route}: Props) {
     }
     const weight = Number(currentForm.weight);
     if (!currentForm.weight.trim() || Number.isNaN(weight) || weight <= 0) {
-      setError('Enter a valid weight greater than 0');
+      setError(t('processScrap.errWeight'));
       return false;
     }
     const hasPicture = PICTURE_KEYS.some(key => currentForm[key] != null);
     if (!hasPicture) {
-      setError('Add at least one scrap picture');
+      setError(t('processScrap.errPicture'));
       return false;
     }
     setError('');
@@ -328,14 +336,14 @@ export default function ProcessScrapRequestScreen({route}: Props) {
       if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
         return;
       }
-      setError(getApiErrorMessage(err, 'Could not pick image'));
+      setError(getApiErrorMessage(err, t('processScrap.errPick')));
     }
   }
 
   async function onSubmit() {
     const collectionId = scrapCollectionId(request);
     if (!collectionId) {
-      setError('Missing scrap_collection_id');
+      setError(t('processScrap.errMissingId'));
       return;
     }
 
@@ -345,14 +353,20 @@ export default function ProcessScrapRequestScreen({route}: Props) {
       if (!form.weight.trim() || Number.isNaN(weight) || weight <= 0) {
         setShowPreview(false);
         setStepIndex(i);
-        setError(`Enter a valid weight for ${categories[i]?.name ?? 'category'}`);
+        setError(
+          t('processScrap.errWeightFor', {
+            name: categories[i]?.name ?? t('processScrap.categoryFallback'),
+          }),
+        );
         return;
       }
       if (!PICTURE_KEYS.some(key => form[key] != null)) {
         setShowPreview(false);
         setStepIndex(i);
         setError(
-          `Add at least one picture for ${categories[i]?.name ?? 'category'}`,
+          t('processScrap.errPictureFor', {
+            name: categories[i]?.name ?? t('processScrap.categoryFallback'),
+          }),
         );
         return;
       }
@@ -362,7 +376,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
       const current = coords ?? (await getCurrentCoords());
       if (!current) {
         setError(
-          'Could not get current location. Please enable GPS and try again.',
+          t('processScrap.errLocation'),
         );
         return;
       }
@@ -378,26 +392,26 @@ export default function ProcessScrapRequestScreen({route}: Props) {
       });
       resetToDrawerScreen(StackNav.ScrapRequests);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not submit scrap request'));
+      setError(getApiErrorMessage(err, t('processScrap.errSubmit')));
     }
   }
 
   if (categories.length === 0) {
     return (
       <Container fullScreen statusBarStyle="light-content">
-        <AppBar title="Process Scrap Request" leading="back" />
+        <AppBar title={t('processScrap.title')} leading="back" />
         <View style={styles.emptyWrap}>
           <CustomText
             variant="h6"
             fontFamily={Fonts.montserrat.semiBold}
             style={styles.emptyTitle}>
-            No scrap categories found
+            {t('processScrap.noCategories')}
           </CustomText>
           <CustomText
             variant="h7"
             fontFamily={Fonts.montserrat.regular}
             style={styles.muted}>
-            This request has no scrap categories to process.
+            {t('processScrap.noCategoriesBody')}
           </CustomText>
         </View>
       </Container>
@@ -407,7 +421,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
   return (
     <Container fullScreen statusBarStyle="light-content">
       <AppBar
-        title={isPreviewStep ? 'Preview & Submit' : 'Process Scrap Request'}
+        title={isPreviewStep ? t('processScrap.previewTitle') : t('processScrap.title')}
         leading="back"
         onLeadingPress={onBack}
       />
@@ -440,7 +454,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.stepLabel}>
-                Category {stepIndex + 1} of {totalSteps}
+                {t('processScrap.categoryOf', {n: stepIndex + 1, m: totalSteps})}
               </CustomText>
             ) : null}
           </View>
@@ -470,14 +484,15 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                     variant="h7"
                     fontFamily={Fonts.montserrat.medium}
                     style={styles.previewWeight}>
-                    Weight: {form.weight} kg
+                    {t('processScrap.weightLine', {weight: form.weight})}
                   </CustomText>
                   <CustomText
                     variant="h7"
                     fontFamily={Fonts.montserrat.regular}
                     style={styles.muted}>
-                    Pictures:{' '}
-                    {PICTURE_KEYS.filter(k => form[k] != null).length} / 4
+                    {t('processScrap.picturesLine', {
+                      n: PICTURE_KEYS.filter(k => form[k] != null).length,
+                    })}
                   </CustomText>
                   <Pressable
                     onPress={() => {
@@ -489,7 +504,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                       variant="h7"
                       fontFamily={Fonts.montserrat.semiBold}
                       style={styles.editLinkText}>
-                      Edit
+                      {t('common.edit')}
                     </CustomText>
                   </Pressable>
                 </View>
@@ -501,7 +516,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Scrap Category
+                {t('processScrap.category')}
               </CustomText>
               <View style={styles.readOnlyField}>
                 <CustomText
@@ -516,7 +531,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Weight (kg)
+                {t('processScrap.weightKg')}
               </CustomText>
               <TextInput
                 style={styles.input}
@@ -524,7 +539,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 onChangeText={text =>
                   updateCurrent({weight: text.replace(/[^0-9.]/g, '')})
                 }
-                placeholder="Enter weight"
+                placeholder={t('processScrap.enterWeight')}
                 placeholderTextColor={Colors.placeHolderColor}
                 keyboardType="decimal-pad"
               />
@@ -533,7 +548,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Scrap Pictures
+                {t('processScrap.pictures')}
               </CustomText>
               <View style={styles.pictureGrid}>
                 {PICTURE_KEYS.map((key, index) => {
@@ -571,7 +586,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                             variant="h7"
                             fontFamily={Fonts.montserrat.medium}
                             style={styles.pictureHint}>
-                            Picture {index + 1}
+                            {t('processScrap.pictureN', {n: index + 1})}
                           </CustomText>
                         </View>
                       )}
@@ -594,7 +609,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
               variant="h7"
               fontFamily={Fonts.montserrat.semiBold}
               style={styles.secondaryBtnText}>
-              {isPreviewStep || stepIndex > 0 ? 'Back' : 'Cancel'}
+              {isPreviewStep || stepIndex > 0 ? t('common.back') : t('common.cancel')}
             </CustomText>
           </Pressable>
 
@@ -614,7 +629,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                   variant="h7"
                   fontFamily={Fonts.montserrat.bold}
                   style={styles.primaryBtnText}>
-                  Submit
+                  {t('common.submit')}
                 </CustomText>
               )}
             </Pressable>
@@ -629,7 +644,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.bold}
                 style={styles.primaryBtnText}>
-                {stepIndex < totalSteps - 1 ? 'Next' : 'Preview'}
+                {stepIndex < totalSteps - 1 ? t('common.next') : t('common.preview')}
               </CustomText>
             </Pressable>
           )}
@@ -649,7 +664,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
               variant="h6"
               fontFamily={Fonts.montserrat.bold}
               style={styles.sheetTitle}>
-              Add Scrap Picture
+              {t('processScrap.addPicture')}
             </CustomText>
             <Pressable
               style={styles.sheetBtn}
@@ -659,7 +674,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.sheetBtnText}>
-                Take photo
+                {t('processScrap.takePhoto')}
               </CustomText>
             </Pressable>
             {/* Gallery — enable when required
@@ -671,7 +686,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.sheetBtnText}>
-                Choose from gallery
+                {t('processScrap.chooseGallery')}
               </CustomText>
             </Pressable>
             */}
@@ -682,7 +697,7 @@ export default function ProcessScrapRequestScreen({route}: Props) {
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.muted}>
-                Cancel
+                {t('common.cancel')}
               </CustomText>
             </Pressable>
           </View>

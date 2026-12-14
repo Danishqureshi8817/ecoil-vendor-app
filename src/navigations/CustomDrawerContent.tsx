@@ -2,6 +2,7 @@ import CustomText from '@/components/global/CustomText';
 import { HEADER_GRADIENT } from '@/components/layout/VendorHeader';
 import { Colors } from '@/constants/colors';
 import { Fonts } from '@/constants/fonts';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/states/authStore';
 import { buildVendorNavItems } from '@/utils/vendorNavItems';
 import { moderateScale, moderateScaleVertical } from '@/utils/responsiveSize';
@@ -34,6 +35,7 @@ function getActiveRouteName(state: any): string {
 export default function CustomDrawerContent(props: DrawerContentComponentProps) {
   const user = useAuthStore(s => s.user);
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const activeTab = useNavigationState(state => {
     return getActiveRouteName(state);
@@ -47,10 +49,10 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
     .slice(0, 2)
     .toUpperCase();
 
-  const displayName = user?.name?.trim() || 'Store Manager';
+  const displayName = user?.name?.trim() || t('common.storeManager');
   const roleLabel = user?.firm_name?.trim()
     ? `(${user.firm_name})`
-    : '( Vendor )';
+    : `( ${t('common.vendor')} )`;
 
   const navItems = useMemo(
     () => buildVendorNavItems(activeTab, user),
@@ -109,7 +111,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
                 variant="h7"
                 fontFamily={Fonts.montserrat.regular}
                 style={styles.profileLinkText}>
-                View / Change Profile
+                {t('drawer.viewChangeProfile')}
               </CustomText>
               <View style={styles.profileLinkIcon}>
                 <Ionicons name="chevron-forward" size={11} color={Colors.white} />
@@ -153,7 +155,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
                     ? [styles.navLabel, styles.navLabelDisabled]
                     : styles.navLabel
                 }>
-                {item.label}
+                {t(item.label)}
               </CustomText>
               {!item.disabled ? (
                 <Ionicons name="chevron-forward" size={18} color={Colors.muted} />
@@ -173,7 +175,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
           activeOpacity={0.85}>
           <Ionicons name="log-out-outline" size={22} color={Colors.black} />
           <CustomText variant="h6" fontFamily={Fonts.montserrat.medium} style={styles.logoutText}>
-            Logout
+            {t('drawer.logout')}
           </CustomText>
         </TouchableOpacity>
       </View>

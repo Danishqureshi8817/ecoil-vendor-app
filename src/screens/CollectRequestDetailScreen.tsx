@@ -1,5 +1,6 @@
 import CustomText from '@/components/global/CustomText';
 import {Container} from '@/components/global/Container';
+import {useTranslation} from '@/i18n/useTranslation';
 import {VendorBackHeader} from '@/components/layout/VendorBackHeader';
 import {GreenTruckIcon} from '@/components/icon/icon';
 import {ErrorBanner} from '@/components/ui/ErrorBanner';
@@ -25,7 +26,7 @@ import {goBack} from '@/utils/NavigationUtils';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -42,7 +43,6 @@ type Props = NativeStackScreenProps<
   typeof StackNav.CollectRequestDetail
 >;
 
-const DETAIL_TITLE = 'Request Details';
 const REQUEST_DETAIL_BOTTOM = require('@/assets/images/requestDetailBottom.png');
 
 function formatDetailDate(value: unknown): string {
@@ -160,13 +160,14 @@ function SecurityCodeRow({
   visible: boolean;
   onToggleVisible: () => void;
 }) {
+  const {t} = useTranslation();
   const hasCode = code != null && code.trim() !== '';
   const displayValue = !hasCode ? '—' : visible ? code : '****';
 
   return (
     <View style={styles.detailRow}>
       <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.detailLabel}>
-        Security Code
+        {t('collectDetail.securityCode')}
       </CustomText>
       <View style={styles.securityValueRow}>
         <CustomText
@@ -180,7 +181,7 @@ function SecurityCodeRow({
           <Pressable
             onPress={onToggleVisible}
             hitSlop={12}
-            accessibilityLabel={visible ? 'Hide security code' : 'Show security code'}>
+            accessibilityLabel={visible ? t('a11y.hideSecurityCode') : t('a11y.showSecurityCode')}>
             <Ionicons
               name={visible ? 'eye-off-outline' : 'eye-outline'}
               size={moderateScale(18)}
@@ -195,6 +196,10 @@ function SecurityCodeRow({
 
 export default function CollectRequestDetailScreen({route}: Props) {
   const {id} = route.params;
+  const {t} = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
+  const DETAIL_TITLE = t('collectDetail.title');
   const user = useAuthStore(s => s.user);
   const [row, setRow] = useState<CollectionRequestRow | null>(null);
   const [loading, setLoading] = useState(true);
@@ -208,7 +213,7 @@ export default function CollectRequestDetailScreen({route}: Props) {
       const data = await fetchCollectionRequestById(id, vendorUserId(user));
       setRow(data);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not load request details'));
+      setError(getApiErrorMessage(err, tRef.current('collectDetail.loadFailed')));
       setRow(null);
     } finally {
       setLoading(false);
@@ -234,7 +239,7 @@ export default function CollectRequestDetailScreen({route}: Props) {
         <View style={styles.center}>
           <ActivityIndicator color={Colors.brand} />
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.muted}>
-            Loading…
+            {t('collectDetail.loading')}
           </CustomText>
         </View>
       </Container>
@@ -266,7 +271,7 @@ export default function CollectRequestDetailScreen({route}: Props) {
         <VendorBackHeader title={DETAIL_TITLE} onBack={() => void goBack()} />
         <ScrollView contentContainerStyle={screen.scroll} showsVerticalScrollIndicator={false}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.muted}>
-            Request details not found.
+            {t('collectDetail.notFound')}
           </CustomText>
         </ScrollView>
       </Container>
@@ -299,44 +304,44 @@ export default function CollectRequestDetailScreen({route}: Props) {
         showsVerticalScrollIndicator={false}>
         <DetailCard
           icon={<Ionicons name="clipboard-outline" size={moderateScale(20)} color={Colors.buttonPrimary} />}
-          title="Request Information"
-          headerRight={`Request #${requestId}`}>
+          title={t('collectDetail.requestInfo')}
+          headerRight={t('collectDetail.requestNo', {id: requestId})}>
           <DetailRow
-            label="Request Type"
+            label={t('collectDetail.requestType')}
             value={String(row.request_type_name ?? row.request_type ?? '—')}
           />
           <DetailRow
-            label="Pickup Request Date"
+            label={t('collectDetail.pickupRequestDate')}
             value={formatDetailDate(row.request_date ?? row.created_at)}
           />
           <DetailRow
-            label="Estimated Pickup Time"
+            label={t('collectDetail.estimatedPickupTime')}
             value={formatDetailDateTime(row.max_completion_datetime ?? row.request_date)}
           />
-          <DetailRow label="Request Status" value={status} valueHighlight />
+          <DetailRow label={t('collectDetail.requestStatus')} value={status} valueHighlight />
         </DetailCard>
 
         <DetailCard
           icon={<Ionicons name="water-outline" size={moderateScale(20)} color={Colors.brand} />}
-          title="Drum & Oil Details">
+          title={t('collectDetail.drumOilDetails')}>
           <DetailRow
-            label="Req. Filled Drums Qty"
+            label={t('collectDetail.reqFilledDrums')}
             value={String(row.entered_drums_qty ?? '—')}
           />
           <DetailRow
-            label="Actual Filled Drums Qty"
+            label={t('collectDetail.actualFilledDrums')}
             value={String(row.actual_drums_qty ?? row.actual_drums_qty_temp ?? '—')}
           />
           <DetailRow
-            label="Request Oil Weight (kg)"
+            label={t('collectDetail.reqOilWeight')}
             value={formatKg(row.entered_volume)}
           />
           <DetailRow
-            label="Actual Oil Weight (kg)"
+            label={t('collectDetail.actualOilWeight')}
             value={formatKg(row.actual_volume ?? row.actual_volume_temp ?? row.entered_volume)}
           />
           <DetailRow
-            label="Empty Drums Required"
+            label={t('collectDetail.emptyDrumsRequired')}
             value={String(row.empty_drums_qty ?? row.empty_drums ?? '—')}
           />
           {(() => {
@@ -344,7 +349,7 @@ export default function CollectRequestDetailScreen({route}: Props) {
             if (dropDrums.length === 0) {
               return (
                 <DetailRow
-                  label="Dropped Drums Qty"
+                  label={t('collectDetail.droppedDrumsQty')}
                   value={collectionDroppedDrumsQty(row)}
                 />
               );
@@ -352,12 +357,12 @@ export default function CollectRequestDetailScreen({route}: Props) {
             return dropDrums.flatMap((drum, index) => [
               <DetailRow
                 key={`drum-type-${drum.drum_type_id ?? index}`}
-                label="Drum Type"
+                label={t('collectDetail.drumType')}
                 value={String(drum.drum_type_name ?? '—').trim() || '—'}
               />,
               <DetailRow
                 key={`drum-qty-${drum.drum_type_id ?? index}`}
-                label="Dropped Drums Qty"
+                label={t('collectDetail.droppedDrumsQty')}
                 value={
                   drum.drum_quantity != null && String(drum.drum_quantity).trim() !== ''
                     ? String(drum.drum_quantity)
@@ -370,9 +375,9 @@ export default function CollectRequestDetailScreen({route}: Props) {
 
         <DetailCard
           icon={<GreenTruckIcon />}
-          title="Logistics Details">
-          <DetailRow label="Collection Hero" value={String(row.assigned_to_name ?? '—')} />
-          <DetailRow label="Vehicle No" value={String(row.vehicle_no ?? '—')} />
+          title={t('collectDetail.logistics')}>
+          <DetailRow label={t('collectDetail.collectionHero')} value={String(row.assigned_to_name ?? '—')} />
+          <DetailRow label={t('collectDetail.vehicleNo')} value={String(row.vehicle_no ?? '—')} />
           <SecurityCodeRow
             code={securityCodeRaw}
             visible={showSecurityCode}
@@ -380,11 +385,11 @@ export default function CollectRequestDetailScreen({route}: Props) {
           />
           <View style={styles.detailRow}>
             <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.detailLabel}>
-              Gate Pass
+              {t('collectDetail.gatePass')}
             </CustomText>
             {gatePassRaw && gatePassUrl ? (
               <DownloadButton
-                label="View /Download"
+                label={t('collectDetail.viewDownload')}
                 onPress={() => void Linking.openURL(gatePassUrl)}
               />
             ) : (
@@ -395,9 +400,9 @@ export default function CollectRequestDetailScreen({route}: Props) {
           </View>
           <View style={styles.detailRow}>
             <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.detailLabel}>
-              Challan
+              {t('collectDetail.challan')}
             </CustomText>
-            <DownloadButton label="View /Download" onPress={() => void Linking.openURL(challanUrl)} />
+            <DownloadButton label={t('collectDetail.viewDownload')} onPress={() => void Linking.openURL(challanUrl)} />
           </View>
         </DetailCard>
 
@@ -412,7 +417,7 @@ export default function CollectRequestDetailScreen({route}: Props) {
           onPress={() => void goBack()}>
           <Ionicons name="arrow-back" size={moderateScale(16)} color={Colors.white} />
           <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.backBtnText}>
-            Back to Requests
+            {t('collectDetail.backToRequests')}
           </CustomText>
         </Pressable>
       </ScrollView>

@@ -4,6 +4,7 @@ import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
 import {theme} from '@/constants/theme';
 import useVendorLogin from '@/hooks/vendor/use-vendor-login';
+import {useTranslation} from '@/i18n/useTranslation';
 import {StackNav} from '@/navigations/NavigationKeys';
 import {useAuthStore} from '@/states/authStore';
 import {getApiErrorMessage} from '@/utils/getApiErrorMessage';
@@ -99,6 +100,7 @@ function sanitizeMobileInput(text: string): string {
 
 export default function Login() {
   const insets = useSafeAreaInsets();
+  const {t} = useTranslation();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -125,10 +127,10 @@ export default function Login() {
       });
       setSession(session);
       setUser(session.user);
-      toastSuccess('Welcome back!');
+      toastSuccess(t('login.welcomeToast'));
       resetAndNavigate(StackNav.Main, 0);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Login failed. Check mobile and password.'));
+      setError(getApiErrorMessage(err, t('login.failed')));
     }
   }
 
@@ -154,10 +156,10 @@ export default function Login() {
             <Image source={loginAssets.logo} style={styles.logo} resizeMode="contain" />
 
             <CustomText fontFamily={Fonts.montserrat.semiBold} fontSize={RFValue(16)} style={styles.title}>
-              Welcome Back!
+              {t('login.welcomeBack')}
             </CustomText>
             <CustomText fontFamily={Fonts.montserrat.medium} fontSize={RFValue(10)} style={styles.subtitle}>
-              Good oil, good food, good life
+              {t('login.tagline')}
             </CustomText>
 
             {error ? (
@@ -171,7 +173,7 @@ export default function Login() {
 
             <LoginField
               icon={loginAssets.userIcon}
-              placeholder="Mobile / Store code"
+              placeholder={t('login.mobilePlaceholder')}
               value={identifier}
               onChangeText={text => setIdentifier(sanitizeMobileInput(text))}
               keyboardType="phone-pad"
@@ -180,7 +182,7 @@ export default function Login() {
 
             <LoginField
               icon={loginAssets.passwordIcon}
-              placeholder="Password"
+              placeholder={t('login.passwordPlaceholder')}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -189,7 +191,7 @@ export default function Login() {
                   onPress={() => setShowPassword(v => !v)}
                   hitSlop={12}
                   style={styles.eyeBtn}
-                  accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
+                  accessibilityLabel={showPassword ? t('a11y.hidePassword') : t('a11y.showPassword')}>
                   <Ionicons
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                     size={22}
@@ -219,7 +221,7 @@ export default function Login() {
                 <ActivityIndicator color={Colors.white} />
               ) : (
                 <CustomText fontFamily={Fonts.montserrat.bold} fontSize={16} style={styles.loginBtnText}>
-                  Login
+                  {t('login.button')}
                 </CustomText>
               )}
             </Pressable>
@@ -245,10 +247,10 @@ export default function Login() {
           <Image source={loginAssets.callIcon} style={styles.footerIcon} resizeMode="contain" />
           <View style={styles.footerCopy}>
             <CustomText fontFamily={Fonts.montserrat.semiBold} fontSize={RFValue(8)} style={styles.footerTitle}>
-              Click to Talk
+              {t('login.clickToTalk')}
             </CustomText>
             <CustomText fontFamily={Fonts.montserrat.medium} fontSize={RFValue(8)} style={styles.footerSub} numberOfLine={1}>
-              On {SUPPORT_PHONE_DISPLAY}
+              {t('login.onPhone', {phone: SUPPORT_PHONE_DISPLAY})}
             </CustomText>
           </View>
         </Pressable>
@@ -261,10 +263,10 @@ export default function Login() {
           <Image source={loginAssets.whatsappIcon} style={styles.footerIcon} resizeMode="contain" />
           <View style={styles.footerCopy}>
             <CustomText fontFamily={Fonts.montserrat.semiBold} fontSize={RFValue(8)} style={styles.footerTitle}>
-              Chat with us
+              {t('login.chatWithUs')}
             </CustomText>
             <CustomText fontFamily={Fonts.montserrat.medium} fontSize={RFValue(8)} style={styles.footerSub} numberOfLine={1}>
-              For oil Request
+              {t('login.forOilRequest')}
             </CustomText>
           </View>
         </Pressable>

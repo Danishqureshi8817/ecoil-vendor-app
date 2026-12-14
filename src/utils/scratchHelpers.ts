@@ -1,14 +1,26 @@
 import {Colors} from '@/constants/colors';
 import type {ScratchCard, ScratchIssueType} from '@/api/scratchApi';
+import {translate} from '@/i18n/useTranslation';
+import {useLanguageStore} from '@/states/languageStore';
 
-export const ISSUE_LABELS: Record<ScratchIssueType, string> = {
-  FESTIVAL: 'Festival',
-  GENERAL: 'General',
-  OTHERS: 'Others',
-  COLLECTION_REQUEST: 'Collection',
-  BACKTEAM: 'Backteam',
-  MILESTONE: 'Milestone',
+export const ISSUE_LABEL_KEYS: Record<ScratchIssueType, string> = {
+  FESTIVAL: 'scratch.issue.festival',
+  GENERAL: 'scratch.issue.general',
+  OTHERS: 'scratch.issue.others',
+  COLLECTION_REQUEST: 'scratch.issue.collection',
+  BACKTEAM: 'scratch.issue.backteam',
+  MILESTONE: 'scratch.issue.milestone',
 };
+
+function currentLanguage() {
+  return useLanguageStore.getState().language;
+}
+
+/** Localized issue-type label (falls back to the raw type when unknown). */
+export function issueLabel(issueType: ScratchIssueType): string {
+  const key = ISSUE_LABEL_KEYS[issueType];
+  return key ? translate(currentLanguage(), key) : String(issueType);
+}
 
 export type IssueTone = 'green' | 'gold' | 'blue' | 'purple' | 'orange' | 'slate';
 
@@ -67,9 +79,9 @@ export function formatScratchDate(iso: string) {
 
 export function rewardLabel(card: ScratchCard) {
   if (card.rewardType === 'PERCENT') {
-    return `${card.coinAmount}% off`;
+    return translate(currentLanguage(), 'scratch.percentOff', {n: card.coinAmount});
   }
-  return `${card.coinAmount} coins`;
+  return translate(currentLanguage(), 'scratch.coinsN', {n: card.coinAmount});
 }
 
 export function isScratchExpired(card: ScratchCard) {
@@ -82,7 +94,11 @@ export function formatRedeemMinimumMessage(
 ): string {
   const needed = Math.max(0, minRedeemAmount - coinTotal);
   if (needed <= 0.0001) return '';
-  return `You need at least ${minRedeemAmount} coins in your wallet before you can request a redeem. You currently have ${coinTotal} coins — earn ${needed} more coins first.`;
+  return translate(currentLanguage(), 'rewards.minRedeem', {
+    min: minRedeemAmount,
+    total: coinTotal,
+    needed,
+  });
 }
 
 export function getRedeemRequiredAmount(minRedeemAmount = 0): number {

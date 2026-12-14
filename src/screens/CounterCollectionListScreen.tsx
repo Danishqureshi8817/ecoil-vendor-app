@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import AppBar from '@/components/global/AppBar';
 import {Container} from '@/components/global/Container';
+import {useTranslation} from '@/i18n/useTranslation';
 import {CounterCollectionCard} from '@/components/external/CounterCollectionCard';
 import {KnparisesDatePickerField} from '@/components/global/KnparisesDatePickerField';
 import {EmptyState} from '@/components/ui/EmptyState';
@@ -55,6 +56,7 @@ function matchesAddressSearch(row: CounterCollectionRow, query: string): boolean
 }
 
 export default function CounterCollectionListScreen() {
+  const {t} = useTranslation();
   const user = useAuthStore(s => s.user);
   const dashboardParams = useMemo(() => vendorDashboardParams(user), [user]);
 
@@ -92,7 +94,7 @@ export default function CounterCollectionListScreen() {
 
   const selectedBranchLabel =
     branchOptions.find(option => branchOptionId(option) === selectedBranchId)?.label ??
-    'All';
+    t('counters.all');
 
   const loadCollections = useCallback(async () => {
     setLoading(true);
@@ -106,13 +108,13 @@ export default function CounterCollectionListScreen() {
       setRows(data);
       setHasFetched(true);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not load counters collection'));
+      setError(getApiErrorMessage(err, t('counters.loadFailed')));
       setRows([]);
       setHasFetched(true);
     } finally {
       setLoading(false);
     }
-  }, [dateFrom, dateUpto, selectedBranchId]);
+  }, [dateFrom, dateUpto, selectedBranchId, t]);
 
   useEffect(() => {
     if (dashboardParams.user_id) {
@@ -194,11 +196,11 @@ export default function CounterCollectionListScreen() {
       <>
         <View style={styles.filterCard}>
           <CustomText variant="h6" fontFamily={Fonts.montserrat.bold} style={styles.filterTitle}>
-            Filters
+            {t('counters.filters')}
           </CustomText>
 
           <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.fieldLabel}>
-            Branch / Counter
+            {t('counters.branchCounter')}
           </CustomText>
           <Pressable
             style={({pressed}) => [styles.branchField, pressed && styles.pressed]}
@@ -211,14 +213,14 @@ export default function CounterCollectionListScreen() {
 
           <View style={styles.dateRow}>
             <KnparisesDatePickerField
-              label="Collection date start"
+              label={t('counters.dateStart')}
               variant="outlined"
               value={dateFrom}
               onChange={setDateFrom}
               maximumDate={dateUptoValue ?? undefined}
             />
             <KnparisesDatePickerField
-              label="Collection date end"
+              label={t('counters.dateEnd')}
               variant="outlined"
               value={dateUpto}
               onChange={setDateUpto}
@@ -235,7 +237,7 @@ export default function CounterCollectionListScreen() {
                 <ActivityIndicator color={Colors.white} size="small" />
               ) : (
                 <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.filterBtnPrimaryText}>
-                  Filter
+                  {t('counters.filter')}
                 </CustomText>
               )}
             </Pressable>
@@ -243,7 +245,7 @@ export default function CounterCollectionListScreen() {
               style={({pressed}) => [styles.filterBtn, styles.filterBtnClear, pressed && styles.pressed]}
               onPress={handleClear}>
               <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.filterBtnClearText}>
-                Clear
+                {t('counters.clear')}
               </CustomText>
             </Pressable>
           </View>
@@ -279,6 +281,7 @@ export default function CounterCollectionListScreen() {
       search,
       searchFocused,
       loadCollections,
+      t,
     ],
   );
 
@@ -288,7 +291,7 @@ export default function CounterCollectionListScreen() {
         <View style={styles.emptyWrap}>
           <ActivityIndicator size="large" color={Colors.brand} />
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptySub}>
-            Loading counters collection…
+            {t('counters.loading')}
           </CustomText>
         </View>
       );
@@ -298,8 +301,8 @@ export default function CounterCollectionListScreen() {
         <View style={styles.emptyWrap}>
           <EmptyState
             icon="search-outline"
-            title="No matching records"
-            subtitle="Try a different address filter"
+            title={t('counters.noMatch')}
+            subtitle={t('counters.noMatchHint')}
           />
         </View>
       );
@@ -307,15 +310,15 @@ export default function CounterCollectionListScreen() {
     return (
       <View style={styles.emptyWrap}>
         <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptySub}>
-          No counters collection found for selected filters.
+          {t('counters.empty')}
         </CustomText>
       </View>
     );
-  }, [loading, hasFetched, search, filteredRows.length]);
+  }, [loading, hasFetched, search, filteredRows.length, t]);
 
   return (
     <Container fullScreen statusBarStyle="light-content">
-      <AppBar title="Counters Collection" leading="menu" />
+      <AppBar title={t('counters.title')} leading="menu" />
 
       <View style={styles.container}>
         {error ? (
@@ -344,7 +347,7 @@ export default function CounterCollectionListScreen() {
         <Pressable style={styles.modalBackdrop} onPress={() => setBranchModalOpen(false)}>
           <View style={styles.modalSheet}>
             <CustomText variant="h6" fontFamily={Fonts.montserrat.bold} style={styles.modalTitle}>
-              Branch / Counter
+              {t('counters.branchCounter')}
             </CustomText>
             {branchesQuery.isLoading ? (
               <ActivityIndicator color={Colors.brand} style={styles.modalLoader} />

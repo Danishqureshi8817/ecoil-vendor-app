@@ -1,9 +1,8 @@
 import {isAxiosError} from 'axios';
+import {translate} from '@/i18n/useTranslation';
+import {useLanguageStore} from '@/states/languageStore';
 
-const UNAVAILABLE_MSG =
-  'Service is temporarily unavailable. Please try again in a few minutes.';
-const OFFLINE_MSG =
-  'Unable to connect right now. Please check your internet connection and try again.';
+const tr = (key: string) => translate(useLanguageStore.getState().language, key);
 
 type ApiErrorBody = {
   message?: string | string[];
@@ -43,16 +42,16 @@ export function getApiErrorMessage(err: unknown, fallback: string): string {
     }
 
     if (status === 504) {
-      return 'Request timed out. Please check your connection and try again.';
+      return tr('api.timeout');
     }
     if (!err.response) {
       const code = err.code ?? '';
       if (code === 'ERR_NETWORK' || code === 'ECONNREFUSED' || code === 'ETIMEDOUT') {
-        return OFFLINE_MSG;
+        return tr('api.offline');
       }
     }
     if (status === 502 || status === 503 || (status != null && status >= 500)) {
-      return UNAVAILABLE_MSG;
+      return tr('api.unavailable');
     }
     if (status) {
       return fallback;

@@ -1,6 +1,7 @@
 import CustomText from '@/components/global/CustomText';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, {useMemo, useState} from 'react';
@@ -22,20 +23,21 @@ export type StatusFilter =
   | 'completed'
   | 'cancelled';
 
+/** `label` is a translation key. */
 type FilterOption<T extends string> = {value: T; label: string};
 
 const ASSIGNMENT_OPTIONS: FilterOption<AssignmentFilter>[] = [
-  {value: 'all', label: 'All'},
-  {value: 'assigned', label: 'Assigned'},
-  {value: 'unassigned', label: 'Unassigned'},
+  {value: 'all', label: 'filters.all'},
+  {value: 'assigned', label: 'filters.assigned'},
+  {value: 'unassigned', label: 'filters.unassigned'},
 ];
 
 const STATUS_OPTIONS: FilterOption<StatusFilter>[] = [
-  {value: '', label: 'All status'},
-  {value: 'pending', label: 'Pending'},
-  {value: 'inprocess', label: 'InProcess'},
-  {value: 'completed', label: 'Completed'},
-  {value: 'cancelled', label: 'CancelRequest'},
+  {value: '', label: 'filters.allStatus'},
+  {value: 'pending', label: 'filters.pending'},
+  {value: 'inprocess', label: 'filters.inProcess'},
+  {value: 'completed', label: 'filters.completed'},
+  {value: 'cancelled', label: 'filters.cancelled'},
 ];
 
 type Props = {
@@ -52,8 +54,9 @@ type OpenSheet = 'assignment' | 'status' | null;
 function labelFor<T extends string>(
   options: FilterOption<T>[],
   value: T,
+  t: (key: string) => string,
 ): string {
-  return options.find(o => o.value === value)?.label ?? 'Select';
+  return t(options.find(o => o.value === value)?.label ?? 'filters.select');
 }
 
 export function RequestListFilters({
@@ -63,11 +66,12 @@ export function RequestListFilters({
   onStatusChange,
   showAssignment = true,
 }: Props) {
+  const {t} = useTranslation();
   const insets = useSafeAreaInsets();
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
 
   const sheetTitle =
-    openSheet === 'assignment' ? 'Assignment' : 'Status';
+    openSheet === 'assignment' ? t('filters.assignment') : t('filters.status');
   const sheetOptions = useMemo(() => {
     if (openSheet === 'assignment') {
       return ASSIGNMENT_OPTIONS as FilterOption<string>[];
@@ -109,14 +113,14 @@ export function RequestListFilters({
                 variant="h7"
                 fontFamily={Fonts.montserrat.medium}
                 style={styles.fieldLabel}>
-                Assignment
+                {t('filters.assignment')}
               </CustomText>
               <CustomText
                 variant="h7"
                 fontFamily={Fonts.montserrat.semiBold}
                 style={styles.fieldValue}
                 numberOfLine={1}>
-                {labelFor(ASSIGNMENT_OPTIONS, assignment)}
+                {labelFor(ASSIGNMENT_OPTIONS, assignment, t)}
               </CustomText>
             </View>
             <Ionicons
@@ -139,14 +143,14 @@ export function RequestListFilters({
               variant="h7"
               fontFamily={Fonts.montserrat.medium}
               style={styles.fieldLabel}>
-              Status
+              {t('filters.status')}
             </CustomText>
             <CustomText
               variant="h7"
               fontFamily={Fonts.montserrat.semiBold}
               style={styles.fieldValue}
               numberOfLine={1}>
-              {labelFor(STATUS_OPTIONS, status)}
+              {labelFor(STATUS_OPTIONS, status, t)}
             </CustomText>
           </View>
           <Ionicons
@@ -201,7 +205,7 @@ export function RequestListFilters({
                         styles.optionText,
                         selected && styles.optionTextSelected,
                       ]}>
-                      {item.label}
+                      {t(item.label)}
                     </CustomText>
                     {selected ? (
                       <Ionicons

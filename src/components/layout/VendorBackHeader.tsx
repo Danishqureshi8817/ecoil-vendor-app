@@ -1,4 +1,5 @@
 import CustomText from '@/components/global/CustomText';
+import {useTranslation} from '@/i18n/useTranslation';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
 import {HEADER_GRADIENT} from '@/components/layout/VendorHeader';
@@ -13,10 +14,12 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 type Props = {
   title: string;
   onBack: () => void;
+  trailing?: React.ReactNode;
 };
 
-export function VendorBackHeader({title, onBack}: Props) {
+export function VendorBackHeader({title, onBack, trailing}: Props) {
   const insets = useSafeAreaInsets();
+  const {t} = useTranslation();
 
   return (
     <>
@@ -36,7 +39,7 @@ export function VendorBackHeader({title, onBack}: Props) {
         <TouchableOpacity
           onPress={onBack}
           style={styles.backBtn}
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('a11y.goBack')}
           activeOpacity={0.85}>
           <Ionicons name="arrow-back" size={24} color={Colors.white} />
         </TouchableOpacity>
@@ -51,7 +54,7 @@ export function VendorBackHeader({title, onBack}: Props) {
           </CustomText>
         </View>
 
-        <View style={styles.sideSpacer} />
+        {trailing ? trailing : <View style={styles.sideSpacer} />}
       </View>
     </>
   );

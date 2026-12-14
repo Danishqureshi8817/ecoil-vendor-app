@@ -1,5 +1,6 @@
 import CustomText from '@/components/global/CustomText';
 import {Container} from '@/components/global/Container';
+import {useTranslation} from '@/i18n/useTranslation';
 import {VendorBackHeader} from '@/components/layout/VendorBackHeader';
 import {GreenTruckIcon} from '@/components/icon/icon';
 import {ErrorBanner} from '@/components/ui/ErrorBanner';
@@ -40,7 +41,6 @@ type Props = NativeStackScreenProps<
   typeof StackNav.CountersCollectionDetail
 >;
 
-const DETAIL_TITLE = 'Collection Details';
 const REQUEST_DETAIL_BOTTOM = require('@/assets/images/requestDetailBottom.png');
 
 const SHOWN_KEYS = new Set([
@@ -193,6 +193,8 @@ function DownloadButton({label, onPress}: {label: string; onPress: () => void}) 
 }
 
 export default function CounterCollectionDetailScreen({route}: Props) {
+  const {t} = useTranslation();
+  const DETAIL_TITLE = t('counterDetail.title');
   const row = route.params.row;
   const requestId = counterCollectionId(row) ?? '—';
   const status = String(
@@ -231,44 +233,48 @@ export default function CounterCollectionDetailScreen({route}: Props) {
         showsVerticalScrollIndicator={false}>
         <DetailCard
           icon={<Ionicons name="business-outline" size={moderateScale(20)} color={Colors.buttonPrimary} />}
-          title="Branch Information"
-          headerRight={requestId !== '—' ? `Request #${requestId}` : undefined}>
-          <DetailRow label="Branch Name" value={counterCollectionBranchLabel(row)} />
+          title={t('counterDetail.branchInfo')}
+          headerRight={
+            requestId !== '—'
+              ? t('counterDetail.requestNo', {id: requestId})
+              : undefined
+          }>
+          <DetailRow label={t('counterDetail.branchName')} value={counterCollectionBranchLabel(row)} />
           <DetailRow
-            label="Store Code"
+            label={t('counterDetail.storeCode')}
             value={row.store_code != null ? String(row.store_code) : '—'}
           />
-          <DetailRow label="Address" value={counterCollectionAddress(row)} />
+          <DetailRow label={t('counterDetail.address')} value={counterCollectionAddress(row)} />
         </DetailCard>
 
         <DetailCard
           icon={<Ionicons name="clipboard-outline" size={moderateScale(20)} color={Colors.buttonPrimary} />}
-          title="Request Information">
-          <DetailRow label="Request Type" value={counterCollectionRequestType(row)} valueHighlight />
+          title={t('counterDetail.requestInfo')}>
+          <DetailRow label={t('counterDetail.requestType')} value={counterCollectionRequestType(row)} valueHighlight />
           <DetailRow
-            label="Collection Date"
+            label={t('counterDetail.collectionDate')}
             value={formatDetailDate(counterCollectionCollectDateOnly(row))}
           />
           <DetailRow
-            label="Request Date"
+            label={t('counterDetail.requestDate')}
             value={formatDetailDate(counterCollectionRequestDateOnly(row))}
           />
-          <DetailRow label="Request Status" value={status} valueHighlight />
+          <DetailRow label={t('counterDetail.requestStatus')} value={status} valueHighlight />
           <DetailRow
-            label="Challan Number"
+            label={t('counterDetail.challanNumber')}
             value={row.challan_number != null ? String(row.challan_number) : '—'}
           />
           <DetailRow
-            label="Notes"
+            label={t('counterDetail.notes')}
             value={row.notes_for_team != null ? String(row.notes_for_team) : '—'}
           />
         </DetailCard>
 
         <DetailCard
           icon={<Ionicons name="water-outline" size={moderateScale(20)} color={Colors.brand} />}
-          title="Drum & Oil Details">
+          title={t('counterDetail.drumOil')}>
           <DetailRow
-            label="Filled Drums (Pickup)"
+            label={t('counterDetail.filledDrumsPickup')}
             value={String(
               row.actual_drums_qty_temp ??
                 row.actual_drums_qty ??
@@ -277,23 +283,23 @@ export default function CounterCollectionDetailScreen({route}: Props) {
             )}
           />
           <DetailRow
-            label="Oil Weight (kg)"
+            label={t('counterDetail.oilWeightKg')}
             value={formatKg(
               row.actual_volume_temp ?? row.actual_volume ?? row.entered_volume,
             )}
           />
           <DetailRow
-            label="Empty Drums (Drop)"
+            label={t('counterDetail.emptyDrumsDrop')}
             value={String(row.empty_drums_qty ?? row.empty_drums ?? '—')}
           />
         </DetailCard>
 
-        <DetailCard icon={<GreenTruckIcon />} title="Documents & Logistics">
-          <DetailRow label="Logistic Manager" value={String(row.logistic_manager ?? '—')} />
-          <DetailRow label="Collection Hero" value={String(row.assigned_to_name ?? '—')} />
-          <DetailRow label="Vehicle No" value={String(row.vehicle_no ?? '—')} />
+        <DetailCard icon={<GreenTruckIcon />} title={t('counterDetail.docsLogistics')}>
+          <DetailRow label={t('counterDetail.logisticManager')} value={String(row.logistic_manager ?? '—')} />
+          <DetailRow label={t('counterDetail.collectionHero')} value={String(row.assigned_to_name ?? '—')} />
+          <DetailRow label={t('counterDetail.vehicleNo')} value={String(row.vehicle_no ?? '—')} />
           <DetailRow
-            label="Security Code"
+            label={t('counterDetail.securityCode')}
             value={
               row.security_code != null && String(row.security_code).trim()
                 ? '****'
@@ -302,11 +308,11 @@ export default function CounterCollectionDetailScreen({route}: Props) {
           />
           <View style={styles.detailRow}>
             <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.detailLabel}>
-              Transfer Ticket
+              {t('counterDetail.transferTicket')}
             </CustomText>
             {transferTicketRaw && transferTicketUrl ? (
               <DownloadButton
-                label="View / Download"
+                label={t('counterDetail.viewDownload')}
                 onPress={() => void Linking.openURL(transferTicketUrl)}
               />
             ) : (
@@ -317,11 +323,11 @@ export default function CounterCollectionDetailScreen({route}: Props) {
           </View>
           <View style={styles.detailRow}>
             <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.detailLabel}>
-              Challan
+              {t('counterDetail.challan')}
             </CustomText>
             {challanUrl ? (
               <DownloadButton
-                label="View / Download"
+                label={t('counterDetail.viewDownload')}
                 onPress={() => void Linking.openURL(challanUrl)}
               />
             ) : (
@@ -342,7 +348,7 @@ export default function CounterCollectionDetailScreen({route}: Props) {
         {extraFields.length > 0 ? (
           <DetailCard
             icon={<Ionicons name="list-outline" size={moderateScale(20)} color={Colors.buttonPrimary} />}
-            title="Additional Details">
+            title={t('counterDetail.additional')}>
             {extraFields.map(([key, value]) => (
               <DetailRow key={key} label={humanizeKey(key)} value={formatExtraValue(value)} />
             ))}
@@ -360,7 +366,7 @@ export default function CounterCollectionDetailScreen({route}: Props) {
           onPress={() => void goBack()}>
           <Ionicons name="arrow-back" size={moderateScale(16)} color={Colors.white} />
           <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold} style={styles.backBtnText}>
-            Back to Counters Collection
+            {t('counterDetail.back')}
           </CustomText>
         </Pressable>
       </ScrollView>

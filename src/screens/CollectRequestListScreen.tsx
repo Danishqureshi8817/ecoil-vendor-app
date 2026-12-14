@@ -30,6 +30,7 @@ import {
 import { RFValue } from 'react-native-responsive-fontsize';
 import { Container } from '@/components/global/Container';
 import AppBar from '@/components/global/AppBar';
+import { useTranslation } from '@/i18n/useTranslation';
 
 /** Exported so VendorChrome can use it for the header + button */
 export function goToNewCollectRequest() {
@@ -58,6 +59,7 @@ function matchesSearch(row: CollectionRequestRow, query: string): boolean {
 }
 
 export default function CollectRequestListScreen() {
+  const { t } = useTranslation();
   const { height: windowHeight } = useWindowDimensions();
   const [search, setSearch] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
@@ -104,14 +106,14 @@ export default function CollectRequestListScreen() {
           onChangeText={setSearch}
           onFocus={() => setSearchFocused(true)}
           onBlur={() => setSearchFocused(false)}
-          placeholder="Search requests..."
+          placeholder={t('collectList.searchPlaceholder')}
           placeholderTextColor={Colors.placeHolderColor}
           autoCapitalize="none"
           autoCorrect={false}
         />
       </View>
     ),
-    [search, searchFocused],
+    [search, searchFocused, t],
   );
 
   const listEmpty = useCallback(() => {
@@ -120,7 +122,7 @@ export default function CollectRequestListScreen() {
         <View style={[styles.emptyWrapCentered, { minHeight: emptyListMinHeight }]}>
           <ActivityIndicator size="large" color={Colors.brand} />
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptySub}>
-            Loading requests…
+            {t('collectList.loading')}
           </CustomText>
         </View>
       );
@@ -129,7 +131,7 @@ export default function CollectRequestListScreen() {
       return (
         <View style={[styles.emptyWrapCentered, { minHeight: emptyListMinHeight }]}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.errorText}>
-            Could not load collection requests.
+            {t('collectList.loadFailed')}
           </CustomText>
         </View>
       );
@@ -139,8 +141,8 @@ export default function CollectRequestListScreen() {
         <View style={[styles.emptyWrapCentered, { minHeight: emptyListMinHeight }]}>
           <EmptyState
             icon="search-outline"
-            title="No matching requests"
-            subtitle="Try a different search term"
+            title={t('collectList.noMatch')}
+            subtitle={t('collectList.noMatchHint')}
           />
         </View>
       );
@@ -149,15 +151,15 @@ export default function CollectRequestListScreen() {
       <View style={[styles.emptyWrapCentered, { minHeight: emptyListMinHeight }]}>
         <Pressable onPress={goToNewCollectRequest}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.emptyLink}>
-            Create your first request
+            {t('collectList.createFirst')}
           </CustomText>
         </Pressable>
         <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptySub}>
-          No collection requests yet.
+          {t('collectList.empty')}
         </CustomText>
       </View>
     );
-  }, [isLoading, error, search, filteredRows.length, emptyListMinHeight]);
+  }, [isLoading, error, search, filteredRows.length, emptyListMinHeight, t]);
 
   const listData = !isLoading && !error ? filteredRows : [];
 
@@ -174,7 +176,7 @@ export default function CollectRequestListScreen() {
   return (
     <Container fullScreen statusBarStyle='light-content'>
 
-      <AppBar title='Collection Requests' leading='menu' trailing={<TrailingIcon />} />
+      <AppBar title={t('collectList.title')} leading='menu' trailing={<TrailingIcon />} />
       <View style={styles.container}>
         <FlatList
           style={styles.list}

@@ -1,4 +1,5 @@
 import CustomText from '@/components/global/CustomText';
+import {useTranslation} from '@/i18n/useTranslation';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
@@ -6,10 +7,7 @@ import React from 'react';
 import {Modal, Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 
-const POLICY_POINTS = [
-  'Ecoil Partner app requires some sort of document & image uploads like GatePass, Certificate etc. wherever applicable & requires permissions for the same.',
-  'Ecoil Partner app requires camera access in order to take pic of GatePass to upload in the system wherever applicable & requires permissions for the same.',
-];
+const POLICY_POINT_KEYS = ['privacyModal.point1', 'privacyModal.point2'] as const;
 
 type Props = {
   visible: boolean;
@@ -17,6 +15,7 @@ type Props = {
 };
 
 export function PrivacyPolicyModal({visible, onAccept}: Props) {
+  const {t} = useTranslation();
   return (
     <Modal
       visible={visible}
@@ -27,7 +26,7 @@ export function PrivacyPolicyModal({visible, onAccept}: Props) {
         <View style={styles.card}>
           <View style={styles.header}>
             <CustomText fontFamily={Fonts.montserrat.semiBold} fontSize={RFValue(9)} style={styles.headerText}>
-              Privacy Policy & Terms of Use
+              {t('privacyModal.title')}
             </CustomText>
           </View>
 
@@ -36,13 +35,13 @@ export function PrivacyPolicyModal({visible, onAccept}: Props) {
             contentContainerStyle={styles.bodyContent}
             showsVerticalScrollIndicator={false}
             bounces={false}>
-            {POLICY_POINTS.map(point => (
-              <View key={point} style={styles.bulletRow}>
+            {POLICY_POINT_KEYS.map(key => (
+              <View key={key} style={styles.bulletRow}>
                 <CustomText fontFamily={Fonts.montserrat.regular} fontSize={RFValue(9)} style={styles.bullet}>
                   •
                 </CustomText>
                 <CustomText fontFamily={Fonts.montserrat.regular} fontSize={RFValue(9)} style={styles.pointText}>
-                  {point}
+                  {t(key)}
                 </CustomText>
               </View>
             ))}
@@ -52,7 +51,7 @@ export function PrivacyPolicyModal({visible, onAccept}: Props) {
             style={({pressed}) => [styles.acceptBtn, pressed && styles.pressed]}
             onPress={onAccept}>
             <CustomText fontFamily={Fonts.montserrat.semiBold} fontSize={RFValue(10)} style={styles.acceptText}>
-              I Understand
+              {t('privacyModal.accept')}
             </CustomText>
           </Pressable>
         </View>

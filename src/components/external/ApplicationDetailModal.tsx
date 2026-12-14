@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import {useTranslation} from '@/i18n/useTranslation';
 
 type Props = {
   visible: boolean;
@@ -31,13 +32,14 @@ export function ApplicationDetailModal({
   submittedLabel,
   onClose,
 }: Props) {
+  const {t} = useTranslation();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={externalUi.detailBackdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('a11y.close')} />
 
         <View style={styles.panel}>
-          <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={12} accessibilityLabel="Close">
+          <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={12} accessibilityLabel={t('a11y.close')}>
             <Ionicons name="close" size={20} color={Colors.black} />
           </Pressable>
 
@@ -89,7 +91,7 @@ export function ApplicationDetailModal({
                     style={StyleSheet.absoluteFill}
                   />
                   <CustomText variant="h5" style={externalUi.submitBtnText}>
-                    Close
+                    {t('common.close')}
                   </CustomText>
                 </View>
               </Pressable>

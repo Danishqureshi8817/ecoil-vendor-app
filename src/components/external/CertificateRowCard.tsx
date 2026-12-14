@@ -7,13 +7,14 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {Linking, Pressable, StyleSheet, View} from 'react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
+import {useTranslation} from '@/i18n/useTranslation';
 
 type DownloadKey = 'co2_monthly_pdf_url' | 'co2_tilldate_pdf_url' | 'ruco_pdf_url';
 
-export const CERT_TABLE_COLUMNS: {key: DownloadKey; label: string}[] = [
-  {key: 'co2_monthly_pdf_url', label: 'CO2 Certificate Month'},
-  {key: 'co2_tilldate_pdf_url', label: 'CO2 Certificate Till Date'},
-  {key: 'ruco_pdf_url', label: 'RUCO Certificate'},
+export const CERT_TABLE_COLUMNS: {key: DownloadKey; labelKey: string}[] = [
+  {key: 'co2_monthly_pdf_url', labelKey: 'certificates.co2Month'},
+  {key: 'co2_tilldate_pdf_url', labelKey: 'certificates.co2TillDate'},
+  {key: 'ruco_pdf_url', labelKey: 'certificates.ruco'},
 ];
 
 async function openPdf(url: string) {
@@ -24,6 +25,7 @@ async function openPdf(url: string) {
 }
 
 function CertActionButtons({url}: {url: string}) {
+  const {t} = useTranslation();
   const enabled = Boolean(url);
 
   return (
@@ -36,13 +38,13 @@ function CertActionButtons({url}: {url: string}) {
         ]}
         disabled={!enabled}
         onPress={() => void openPdf(url)}
-        accessibilityLabel="Download certificate">
+        accessibilityLabel={t('a11y.downloadCertificate')}>
         <Ionicons name="download-outline" size={moderateScale(16)} color={Colors.white} />
         <CustomText
           variant="h7"
           fontFamily={Fonts.montserrat.semiBold}
           style={styles.downloadText}>
-          Download
+          {t('certificates.download')}
         </CustomText>
       </Pressable>
       <Pressable
@@ -53,10 +55,10 @@ function CertActionButtons({url}: {url: string}) {
         ]}
         disabled={!enabled}
         onPress={() => void openPdf(url)}
-        accessibilityLabel="View certificate">
+        accessibilityLabel={t('a11y.viewCertificate')}>
         <Ionicons name="eye-outline" size={moderateScale(16)} color={Colors.brand} />
         <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.viewText}>
-          View
+          {t('certificates.view')}
         </CustomText>
       </Pressable>
     </View>
@@ -64,6 +66,7 @@ function CertActionButtons({url}: {url: string}) {
 }
 
 export function CertificateRowCard({row}: {row: CertificateRow}) {
+  const {t} = useTranslation();
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
@@ -88,7 +91,7 @@ export function CertificateRowCard({row}: {row: CertificateRow}) {
             fontFamily={Fonts.montserrat.semiBold}
             style={styles.certLabel}
             numberOfLine={2}>
-            {col.label}
+            {t(col.labelKey)}
           </CustomText>
           <CertActionButtons url={row[col.key]} />
         </View>

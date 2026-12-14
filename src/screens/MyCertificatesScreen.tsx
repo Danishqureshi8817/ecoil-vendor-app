@@ -26,8 +26,10 @@ import {
 import { RFValue } from 'react-native-responsive-fontsize';
 import { Container } from '@/components/global/Container';
 import AppBar from '@/components/global/AppBar';
+import { useTranslation } from '@/i18n/useTranslation';
 
 export default function MyCertificatesScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const { data, isLoading, refetch, isRefetching, error } = useCertificates();
   const rows = data ?? [];
@@ -56,13 +58,13 @@ export default function MyCertificatesScreen() {
 
     <Container fullScreen statusBarStyle='light-content'>
 
-      <AppBar title='Certificates' leading='menu' />
+      <AppBar title={t('certificates.title')} leading='menu' />
       <View style={styles.containerWrapper}>
         {isLoading ? (
           <View style={styles.emptyBody}>
             <ActivityIndicator size="large" color={Colors.brand} />
             <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptySub}>
-              Loading certificates…
+              {t('certificates.loading')}
             </CustomText>
           </View>
         ) : null}
@@ -70,7 +72,7 @@ export default function MyCertificatesScreen() {
         {!isLoading && error ? (
           <View style={styles.emptyBody}>
             <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.errorText}>
-              {getApiErrorMessage(error, 'Could not load certificates')}
+              {getApiErrorMessage(error, t('certificates.loadFailed'))}
             </CustomText>
           </View>
         ) : null}
@@ -79,8 +81,8 @@ export default function MyCertificatesScreen() {
           <View style={styles.emptyBody}>
             <EmptyState
               icon="ribbon-outline"
-              title="No certificates"
-              subtitle="Certificates will appear here when available."
+              title={t('certificates.emptyTitle')}
+              subtitle={t('certificates.emptySub')}
             />
           </View>
         ) : null}

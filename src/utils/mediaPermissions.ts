@@ -4,6 +4,10 @@ import {
   PermissionsAndroid,
   Platform,
 } from 'react-native';
+import {translate} from '@/i18n/useTranslation';
+import {useLanguageStore} from '@/states/languageStore';
+
+const tr = (key: string) => translate(useLanguageStore.getState().language, key);
 
 async function requestAndroidPermission(
   permission: string,
@@ -21,9 +25,9 @@ async function requestAndroidPermission(
   const result = await PermissionsAndroid.request(permission, {
     title: rationale.title,
     message: rationale.message,
-    buttonPositive: 'Allow',
-    buttonNegative: 'Deny',
-    buttonNeutral: 'Ask Me Later',
+    buttonPositive: tr('perm.allow'),
+    buttonNegative: tr('perm.deny'),
+    buttonNeutral: tr('perm.askLater'),
   });
 
   if (result === PermissionsAndroid.RESULTS.GRANTED) {
@@ -49,8 +53,8 @@ export async function requestCameraAccess(): Promise<boolean> {
   const status = await requestAndroidPermission(
     PermissionsAndroid.PERMISSIONS.CAMERA,
     {
-      title: 'Camera permission',
-      message: 'Ecoil needs camera access to take photos.',
+      title: tr('perm.cameraTitle'),
+      message: tr('perm.cameraMessage'),
     },
   );
 
@@ -59,16 +63,14 @@ export async function requestCameraAccess(): Promise<boolean> {
   }
 
   Alert.alert(
-    'Camera permission required',
-    status === 'blocked'
-      ? 'Camera access is blocked. Please enable it in Settings to take photos.'
-      : 'Please allow camera access to take photos.',
+    tr('perm.cameraRequired'),
+    status === 'blocked' ? tr('perm.cameraBlocked') : tr('perm.cameraAllow'),
     [
-      {text: 'Cancel', style: 'cancel'},
+      {text: tr('common.cancel'), style: 'cancel'},
       ...(status === 'blocked'
         ? [
             {
-              text: 'Open Settings',
+              text: tr('common.openSettings'),
               onPress: () => {
                 void Linking.openSettings();
               },
@@ -76,7 +78,7 @@ export async function requestCameraAccess(): Promise<boolean> {
           ]
         : [
             {
-              text: 'Try again',
+              text: tr('perm.tryAgain'),
               onPress: () => {
                 void requestCameraAccess();
               },

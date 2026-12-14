@@ -5,6 +5,7 @@ import Body from '@/components/global/Body';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
 import {theme} from '@/constants/theme';
+import {useTranslation} from '@/i18n/useTranslation';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -14,8 +15,6 @@ import {RFValue} from 'react-native-responsive-fontsize';
 
 const PHONE = '18008903841';
 const EMAIL = 'vendorsupport@knparises.com';
-const ADDRESS =
-  'Cabin No. 17, 4th Floor, Creware Coworks, Business Park, Near Khatu Shyam Ji Temple, Iskcon Road, New Sanganer Road, Jaipur, Rajasthan – 302020';
 
 type ContactRowProps = {
   icon: React.ComponentProps<typeof Ionicons>['name'];
@@ -70,9 +69,10 @@ function ContactRow({
 }
 
 export default function ContactUsScreen() {
+  const {t} = useTranslation();
   return (
     <Container fullScreen statusBarStyle="light-content">
-      <AppBar title="Contact Us" leading="menu" />
+      <AppBar title={t('screen.contactUs')} leading="menu" />
       <Body contentContainerStyle={styles.body}>
         <LinearGradient
           colors={['#E8F5EC', '#F7FBF8', Colors.white]}
@@ -82,29 +82,28 @@ export default function ContactUsScreen() {
           <View style={styles.heroBadge}>
             <Ionicons name="leaf-outline" size={moderateScale(16)} color={Colors.brand} />
             <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.heroBadgeText}>
-              We're here to help
+              {t('contact.heroBadge')}
             </CustomText>
           </View>
           <CustomText variant="h5" fontFamily={Fonts.montserrat.bold} style={styles.heroTitle}>
-            Get in touch with Ecoil
+            {t('contact.heroTitle')}
           </CustomText>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.heroIntro}>
-            Looking to sell Used Cooking Oil or purchase biodiesel? We can help you. Get in touch
-            now!
+            {t('contact.heroIntro')}
           </CustomText>
         </LinearGradient>
 
         <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.sectionTitle}>
-          Reach us
+          {t('contact.reachUs')}
         </CustomText>
 
         <ContactRow
           icon="location-outline"
           accent={Colors.brand}
           accentSoft={Colors.brandSoft}
-          label="Office Location">
+          label={t('contact.officeLocation')}>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.medium} style={styles.addressText}>
-            {ADDRESS}
+            {t('contact.address')}
           </CustomText>
         </ContactRow>
 
@@ -112,14 +111,14 @@ export default function ContactUsScreen() {
           icon="call-outline"
           accent={Colors.brandMid}
           accentSoft="#D1FAE5"
-          label="Give Us A Call"
+          label={t('contact.giveCall')}
           showChevron
           onPress={() => void Linking.openURL(`tel:${PHONE}`)}>
           <CustomText variant="h6" fontFamily={Fonts.montserrat.bold} style={styles.linkText}>
             {PHONE}
           </CustomText>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.hintText}>
-            Tap to call
+            {t('contact.tapToCall')}
           </CustomText>
         </ContactRow>
 
@@ -127,14 +126,14 @@ export default function ContactUsScreen() {
           icon="mail-outline"
           accent="#0E7490"
           accentSoft={Colors.blueSoft}
-          label="Send Us A Message"
+          label={t('contact.sendMessage')}
           showChevron
           onPress={() => void Linking.openURL(`mailto:${EMAIL}`)}>
           <CustomText variant="h6" fontFamily={Fonts.montserrat.bold} style={[styles.linkText, {color: '#0E7490'}]}>
             {EMAIL}
           </CustomText>
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.hintText}>
-            Tap to email
+            {t('contact.tapToEmail')}
           </CustomText>
         </ContactRow>
       </Body>

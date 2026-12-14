@@ -6,6 +6,7 @@ import {
 } from '@/constants/onboardingSlides';
 import {Colors} from '@/constants/colors';
 import {Fonts} from '@/constants/fonts';
+import {useTranslation} from '@/i18n/useTranslation';
 import {StackNav} from '@/navigations/NavigationKeys';
 import {moderateScale, moderateScaleVertical} from '@/utils/responsiveSize';
 import {setOnboardingCompleted} from '@/utils/onboardingStorage';
@@ -53,6 +54,7 @@ function OnboardingSlideView({
   illustrationHeight: number;
   slideHeight: number;
 }) {
+  const {t} = useTranslation();
   return (
     <View style={[styles.slide, {height: slideHeight}]}>
       <View
@@ -67,9 +69,12 @@ function OnboardingSlideView({
       </View>
 
       <View style={styles.content}>
-        <OnboardingTitle prefix={slide.titlePrefix} highlight={slide.titleHighlight} />
+        <OnboardingTitle
+          prefix={t(`${slide.i18nKey}.titlePrefix`)}
+          highlight={t(`${slide.i18nKey}.titleHighlight`)}
+        />
         <CustomText fontFamily={Fonts.montserrat.medium} variant="h6" style={styles.subtitle}>
-          {slide.subtitle}
+          {t(`${slide.i18nKey}.subtitle`)}
         </CustomText>
 
         <View style={styles.tipBox}>
@@ -77,7 +82,7 @@ function OnboardingSlideView({
             <Image source={slide.tipIcon} style={styles.tipIcon} resizeMode="contain" />
           </View>
           <CustomText fontFamily={Fonts.montserrat.medium} variant='h7' style={styles.tipText}>
-            {slide.tip}
+            {t(`${slide.i18nKey}.tip`)}
           </CustomText>
         </View>
       </View>
@@ -86,6 +91,7 @@ function OnboardingSlideView({
 }
 
 export default function OnboardingScreen() {
+  const {t} = useTranslation();
   const insets = useSafeAreaInsets();
   const {width, height} = useWindowDimensions();
   const listRef = useRef<FlatList<OnboardingSlide>>(null);
@@ -158,19 +164,19 @@ export default function OnboardingScreen() {
             <Pressable
               style={({pressed}) => [styles.skipBtn, pressed && styles.pressed]}
               onPress={finishOnboarding}
-              accessibilityLabel="Skip onboarding">
+              accessibilityLabel={t('a11y.skipOnboarding')}>
               <CustomText fontFamily={Fonts.montserrat.semiBold} fontSize={RFValue(8)} style={styles.skipText}>
-                Skip
+                {t('onboarding.skip')}
               </CustomText>
             </Pressable>
           ) : slide.showBack ? (
             <Pressable
               style={({pressed}) => [styles.backBtn, pressed && styles.pressed]}
               onPress={() => goTo(index - 1)}
-              accessibilityLabel="Go back">
+              accessibilityLabel={t('a11y.goBack')}>
               <Ionicons name="arrow-back" size={18} color={Colors.onboardingPrimary} />
               <CustomText fontFamily={Fonts.montserrat.semiBold} fontSize={RFValue(8)} style={styles.backText}>
-                Back
+                {t('onboarding.back')}
               </CustomText>
             </Pressable>
           ) : (
@@ -200,7 +206,7 @@ export default function OnboardingScreen() {
               }
               goTo(index + 1);
             }}
-            accessibilityLabel={isLast ? 'Get started' : 'Next'}>
+            accessibilityLabel={isLast ? t('a11y.getStarted') : t('a11y.next')}>
             <Ionicons name="arrow-forward" size={24} color={Colors.white} />
           </Pressable>
         </View>

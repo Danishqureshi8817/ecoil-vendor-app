@@ -5,7 +5,7 @@ import { Fonts } from '@/constants/fonts';
 import { theme } from '@/constants/theme';
 import {
   formatScratchDate,
-  ISSUE_LABELS,
+  issueLabel,
   ISSUE_TONE,
   rewardLabel,
   TONE_COLORS,
@@ -15,6 +15,7 @@ import { moderateScale, moderateScaleVertical } from '@/utils/responsiveSize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const GIFT_BOX_IMAGE = require('@/assets/images/cardScratchGiftBox.png');
 const COIN_IMAGE = require('@/assets/images/scratchCardCoin.png');
@@ -45,6 +46,7 @@ const TONE_CTA_BGS: Record<IssueTone, string> = {
 };
 
 export function ScratchCardPreview({ card, redeemed, expired, onPress }: Props) {
+  const { t } = useTranslation();
   const tone = ISSUE_TONE[card.issueType] ?? 'slate';
   const colors = TONE_COLORS[tone];
   const disabled = expired && !redeemed;
@@ -74,14 +76,14 @@ export function ScratchCardPreview({ card, redeemed, expired, onPress }: Props) 
             variant="h7"
             fontFamily={Fonts.inter.bold}
             style={[styles.badgeText, { color: textColor }]}>
-            {ISSUE_LABELS[card.issueType]?.toUpperCase() || card.issueType}
+            {issueLabel(card.issueType)?.toUpperCase() || card.issueType}
           </CustomText>
         </View>
 
         {!redeemed && !disabled ? (
           <View style={styles.chipNew}>
             <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.chipText}>
-              New
+              {t('scratch.new')}
             </CustomText>
           </View>
         ) : null}
@@ -89,7 +91,7 @@ export function ScratchCardPreview({ card, redeemed, expired, onPress }: Props) 
         {redeemed ? (
           <View style={styles.chipWon}>
             <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.chipText}>
-              Won
+              {t('scratch.won')}
             </CustomText>
           </View>
         ) : null}
@@ -97,7 +99,7 @@ export function ScratchCardPreview({ card, redeemed, expired, onPress }: Props) 
         {disabled ? (
           <View style={styles.chipExpired}>
             <CustomText variant="h7" fontFamily={Fonts.inter.bold} style={styles.chipText}>
-              Expired
+              {t('scratch.expired')}
             </CustomText>
           </View>
         ) : null}
@@ -112,17 +114,17 @@ export function ScratchCardPreview({ card, redeemed, expired, onPress }: Props) 
               {rewardLabel(card)}
             </CustomText>
             <CustomText variant="h7" style={styles.hint}>
-              Won successfully
+              {t('scratch.wonSuccessfully')}
             </CustomText>
           </>
         ) : (
           <>
             <Image source={GIFT_BOX_IMAGE} style={styles.cardImage} resizeMode="contain" />
             <CustomText variant="h5" fontFamily={Fonts.inter.bold} style={styles.title}>
-              Mystery Reward
+              {t('scratch.mysteryReward')}
             </CustomText>
             <CustomText variant="h7" style={styles.hint}>
-              Tap to open & scratch
+              {t('scratch.tapToOpen')}
             </CustomText>
           </>
         )}
@@ -132,7 +134,9 @@ export function ScratchCardPreview({ card, redeemed, expired, onPress }: Props) 
       <View style={styles.footer}>
         <Ionicons name="calendar-outline" size={12} color={Colors.muted} />
         <CustomText variant="h7" style={styles.footerText}>
-          {disabled ? 'Expired' : `Valid till ${formatScratchDate(card.expiryDate)}`}
+          {disabled
+            ? t('scratch.expired')
+            : t('scratch.validTillDate', { date: formatScratchDate(card.expiryDate) })}
         </CustomText>
       </View>
 
@@ -143,7 +147,7 @@ export function ScratchCardPreview({ card, redeemed, expired, onPress }: Props) 
             variant="h7"
             fontFamily={Fonts.inter.bold}
             style={[styles.ctaText, { color: textColor }]}>
-            Open card
+            {t('scratch.openCard')}
           </CustomText>
           <Ionicons name="chevron-forward" size={12} color={textColor} />
         </View>

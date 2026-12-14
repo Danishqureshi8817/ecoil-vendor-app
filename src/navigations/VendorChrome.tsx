@@ -3,8 +3,8 @@ import { StackNav, TabNav } from '@/navigations/NavigationKeys';
 import { useAuthStore } from '@/states/authStore';
 import { useServiceFlowHeaderStore } from '@/states/serviceFlowHeaderStore';
 import { clearSession } from '@/utils/sessionStorage';
-import { navigationRef, resetAndNavigate, navigateToTab } from '@/utils/NavigationUtils';
-import { getGreeting } from '@/utils/homeMetrics';
+import { navigationRef, resetAndNavigate } from '@/utils/NavigationUtils';
+import { getGreetingKey, useTranslation } from '@/i18n/useTranslation';
 import { buildVendorNavItems } from '@/utils/vendorNavItems';
 import { goToNewCollectRequest } from '@/screens/CollectRequestListScreen';
 import { Colors } from '@/constants/colors';
@@ -14,18 +14,18 @@ import React, { useMemo } from 'react';
 import { TouchableOpacity, View, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 
-function getTitle(routeName: string): string {
+function getTitleKey(routeName: string): string {
   switch (routeName) {
     case TabNav.Home:
-      return 'Dashboard';
+      return 'nav.dashboard';
     case TabNav.Services:
-      return 'Our Services';
+      return 'home.ourServices';
     case TabNav.Requests:
-      return 'My Service Requests';
+      return 'nav.myServiceRequests';
     case TabNav.Profile:
-      return 'Profile';
+      return 'tab.profile';
     default:
-      return 'Ecoil Vendor';
+      return 'nav.dashboard';
   }
 }
 
@@ -46,6 +46,7 @@ type Props = {
 };
 
 export function VendorChrome({ children }: Props) {
+  const { t } = useTranslation();
   const activeTab =
     useNavigationState(state => {
       const mainRoute = state?.routes?.find(r => r.name === StackNav.Main);
@@ -89,8 +90,8 @@ export function VendorChrome({ children }: Props) {
   const shellTitle = useServiceBackHeader
     ? serviceFlowHeader.title
     : onHomeTab
-      ? user?.name?.trim() || user?.firm_name?.trim() || 'Dashboard'
-      : getTitle(activeTab);
+      ? user?.name?.trim() || user?.firm_name?.trim() || t('nav.dashboard')
+      : t(getTitleKey(activeTab));
 
   return (
     <ExternalLayout
@@ -100,7 +101,7 @@ export function VendorChrome({ children }: Props) {
       onLogout={handleLogout}
       showBottomNav={false}
       headerLeading={useServiceBackHeader ? 'back' : 'menu'}
-      headerEyebrow={onHomeTab ? getGreeting() : undefined}
+      headerEyebrow={onHomeTab ? t(getGreetingKey()) : undefined}
       headerHideAvatar={onHomeTab || centeredHeaderTab}
       headerCenterTitle={centeredHeaderTab}
       headerTrailing={addBtn}

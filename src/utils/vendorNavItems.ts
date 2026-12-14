@@ -37,7 +37,7 @@ export function buildVendorNavItems(
   const items: NavItem[] = [
     {
       key: TabNav.Home,
-      label: 'Dashboard',
+      label: 'nav.dashboard',
       icon: 'grid-outline',
       onPress: () => {
         navigate(StackNav.TabNav, {
@@ -48,28 +48,28 @@ export function buildVendorNavItems(
     },
     {
       key: StackNav.ScrapRequests,
-      label: 'Scrap Requests',
+      label: 'nav.scrapRequests',
       icon: 'cube-outline',
       onPress: () => navigate(StackNav.ScrapRequests),
       scrapOnly: true,
     },
     {
       key: StackNav.WasteRequests,
-      label: 'Waste Requests',
+      label: 'nav.wasteRequests',
       icon: 'trash-outline',
       onPress: () => navigate(StackNav.WasteRequests),
       scrapOnly: true,
     },
     {
       key: StackNav.MyServiceRequests,
-      label: 'My Service Requests',
+      label: 'nav.myServiceRequests',
       icon: 'document-text-outline',
       onPress: () => navigate(StackNav.MyServiceRequests),
       hideForScrapVendor: true,
     },
     {
       key: StackNav.CountersCollectionList,
-      label: 'Counters Collection',
+      label: 'nav.countersCollection',
       icon: 'stats-chart-outline',
       onPress: () => navigate(StackNav.CountersCollectionList),
       parentCounterOnly: true,
@@ -77,7 +77,7 @@ export function buildVendorNavItems(
     },
     {
       key: StackNav.CollectRequestList,
-      label: 'Collection Requests',
+      label: 'nav.collectionRequests',
       icon: 'list-circle-outline',
       onPress: () => {
         navigate(StackNav.CollectRequestList);
@@ -87,7 +87,7 @@ export function buildVendorNavItems(
     },
     {
       key: StackNav.CollectionRequest,
-      label: 'New Collection Request',
+      label: 'nav.newCollectionRequest',
       icon: 'list-circle-outline',
       onPress: () => {
         navigate(StackNav.CollectionRequest);
@@ -97,7 +97,7 @@ export function buildVendorNavItems(
     },
     {
       key: StackNav.ScrapRequests,
-      label: 'Scrap Request',
+      label: 'nav.scrapRequest',
       icon: 'cube-outline',
       onPress: () =>
         navigate(StackNav.ScrapRequests, {mode: 'outlet'}),
@@ -106,7 +106,7 @@ export function buildVendorNavItems(
     },
     {
       key: StackNav.WasteRequests,
-      label: 'Waste Request',
+      label: 'nav.wasteRequest',
       icon: 'trash-outline',
       onPress: () =>
         navigate(StackNav.WasteRequests, {mode: 'outlet'}),
@@ -115,7 +115,7 @@ export function buildVendorNavItems(
     },
     {
       key: StackNav.PaymentDetails,
-      label: 'Payment Details',
+      label: 'nav.paymentDetails',
       icon: 'wallet-outline',
       onPress: () => navigate(StackNav.PaymentDetails),
       primaryOnly: true,
@@ -123,27 +123,27 @@ export function buildVendorNavItems(
     },
     {
       key: StackNav.MyCertificates,
-      label: 'Certificates',
+      label: 'nav.certificates',
       icon: 'ribbon-outline',
       onPress: () => navigate(StackNav.MyCertificates),
       hideForScrapVendor: true,
     },
     {
       key: StackNav.MyRewards,
-      label: 'Scratch & Win',
+      label: 'nav.scratchAndWin',
       icon: 'star-outline',
       onPress: () => navigate(StackNav.MyRewards),
       hideForScrapVendor: true,
     },
     {
       key: StackNav.ContactUs,
-      label: 'Contact Us',
+      label: 'nav.contactUs',
       icon: 'call-outline',
       onPress: () => navigate(StackNav.ContactUs),
     },
     {
       key: StackNav.PrivacyPolicy,
-      label: 'Privacy Policy',
+      label: 'nav.privacyPolicy',
       icon: 'shield-checkmark-outline',
       onPress: () => navigate(StackNav.PrivacyPolicy),
     },

@@ -34,42 +34,45 @@ import {
 import { RFValue } from 'react-native-responsive-fontsize';
 import { Container } from '@/components/global/Container';
 import AppBar from '@/components/global/AppBar';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const PAYMENT_EMPTY_IMAGE = require('@/assets/images/paymentNo.png');
 
-const FIELDS: { label: string; key: keyof PaymentDetailRow }[] = [
-  { label: 'Firm', key: 'firm_name' },
-  { label: 'Branch', key: 'branch_name' },
-  { label: 'Store code', key: 'store_code' },
-  { label: 'Volume (kg)', key: 'weight' },
-  { label: 'Amount', key: 'amount' },
-  { label: 'Pickup', key: 'pickup_date' },
-  { label: 'Payment date', key: 'payment_date' },
-  { label: 'Receipt no.', key: 'receipt_no' },
-  { label: 'Invoice', key: 'invoice_number' },
-  { label: 'Remarks', key: 'payment_remarks' },
+const FIELDS: { labelKey: string; key: keyof PaymentDetailRow }[] = [
+  { labelKey: 'payment.firm', key: 'firm_name' },
+  { labelKey: 'payment.branch', key: 'branch_name' },
+  { labelKey: 'payment.storeCode', key: 'store_code' },
+  { labelKey: 'payment.volume', key: 'weight' },
+  { labelKey: 'payment.amount', key: 'amount' },
+  { labelKey: 'payment.pickup', key: 'pickup_date' },
+  { labelKey: 'payment.paymentDate', key: 'payment_date' },
+  { labelKey: 'payment.receiptNo', key: 'receipt_no' },
+  { labelKey: 'payment.invoice', key: 'invoice_number' },
+  { labelKey: 'payment.remarks', key: 'payment_remarks' },
 ];
 
 function PaymentEmptyState() {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyBody}>
       <Image source={PAYMENT_EMPTY_IMAGE} style={styles.emptyImage} resizeMode="contain" />
       <CustomText variant="h5" fontFamily={Fonts.montserrat.bold} style={styles.emptyTitle}>
-        No record found
+        {t('payment.noRecord')}
       </CustomText>
       <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.emptySub}>
-        No payment details available for the selected date range. Try adjusting the dates.
+        {t('payment.noRecordBody')}
       </CustomText>
     </View>
   );
 }
 
 function PaymentCard({ row, index }: { row: PaymentDetailRow; index: number }) {
+  const { t } = useTranslation();
   return (
     <View style={[externalUi.listCard, styles.paymentCard]}>
       <View style={styles.cardHeaderRow}>
         <CustomText variant="h6" fontFamily={Fonts.montserrat.semiBold}>
-          Payment #{index + 1}
+          {t('payment.paymentN', { n: index + 1 })}
         </CustomText>
         <View style={styles.verifiedBadge}>
           <Ionicons
@@ -81,11 +84,11 @@ function PaymentCard({ row, index }: { row: PaymentDetailRow; index: number }) {
             variant="h7"
             fontFamily={Fonts.montserrat.semiBold}
             style={styles.verifiedText}>
-            Paid
+            {t('payment.paid')}
           </CustomText>
         </View>
       </View>
-      {FIELDS.map(({ label, key }) => {
+      {FIELDS.map(({ labelKey, key }) => {
         const value = row[key];
         if (value == null || value === '') {
           return null;
@@ -93,7 +96,7 @@ function PaymentCard({ row, index }: { row: PaymentDetailRow; index: number }) {
         return (
           <View key={key} style={externalUi.metaRow}>
             <CustomText variant="h7" style={externalUi.metaDt}>
-              {label}
+              {t(labelKey)}
             </CustomText>
             <CustomText variant="h7" style={externalUi.metaDd}>
               {String(value)}
@@ -111,7 +114,7 @@ function PaymentCard({ row, index }: { row: PaymentDetailRow; index: number }) {
               variant="h7"
               fontFamily={Fonts.montserrat.semiBold}
               style={styles.receiptBtnText}>
-              View receipt
+              {t('payment.viewReceipt')}
             </CustomText>
           </Pressable>
         </View>
@@ -121,6 +124,7 @@ function PaymentCard({ row, index }: { row: PaymentDetailRow; index: number }) {
 }
 
 export default function PaymentDetailsScreen() {
+  const { t } = useTranslation();
   const user = useAuthStore(s => s.user);
   const defaultRange = defaultPaymentDateRange();
   const [dateFrom, setDateFrom] = useState(defaultRange.date_from);
@@ -138,7 +142,7 @@ export default function PaymentDetailsScreen() {
     setError('');
     const vendorId = vendorUserId(user);
     if (!vendorId) {
-      setError('Vendor ID is missing. Please sign in again.');
+      setError(t('payment.vendorMissing'));
       setRows([]);
       return;
     }
@@ -150,7 +154,7 @@ export default function PaymentDetailsScreen() {
       });
       setRows(result.payments);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not load payment details'));
+      setError(getApiErrorMessage(err, t('payment.loadFailed')));
       setRows([]);
     }
   }
@@ -197,7 +201,7 @@ export default function PaymentDetailsScreen() {
         <View style={styles.emptyBody}>
           <ActivityIndicator size="large" color={Colors.brand} />
           <CustomText variant="h7" fontFamily={Fonts.montserrat.regular} style={styles.loadingText}>
-            Loading payment details…
+            {t('payment.loading')}
           </CustomText>
         </View>
       );
@@ -206,7 +210,7 @@ export default function PaymentDetailsScreen() {
       return null;
     }
     return <PaymentEmptyState />;
-  }, [loading, error]);
+  }, [loading, error, t]);
 
   return (
     // <ExternalLayout
@@ -217,20 +221,20 @@ export default function PaymentDetailsScreen() {
     //   headerHideAvatar
     //   headerCenterTitle>
     <Container fullScreen statusBarStyle='light-content'>
-      <AppBar title='Payment Details' leading='menu' />
+      <AppBar title={t('payment.title')} leading='menu' />
 
       <View style={styles.page}>
         <View style={styles.filterCard}>
           <View style={styles.dateRow}>
             <KnparisesDatePickerField
-              label="Date from"
+              label={t('payment.dateFrom')}
               variant="outlined"
               value={dateFrom}
               onChange={setDateFrom}
               maximumDate={dateUptoValue ?? undefined}
             />
             <KnparisesDatePickerField
-              label="Date Upto"
+              label={t('payment.dateUpto')}
               variant="outlined"
               value={dateUpto}
               onChange={setDateUpto}
@@ -250,7 +254,7 @@ export default function PaymentDetailsScreen() {
               <ActivityIndicator color={Colors.white} size="small" />
             ) : (
               <CustomText variant="h7" fontFamily={Fonts.montserrat.semiBold} style={styles.showDataText}>
-                Show Data
+                {t('payment.showData')}
               </CustomText>
             )}
           </Pressable>
