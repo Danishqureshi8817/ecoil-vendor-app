@@ -5,7 +5,12 @@ import { Fonts } from '@/constants/fonts';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useAuthStore } from '@/states/authStore';
 import { buildVendorNavItems } from '@/utils/vendorNavItems';
-import { moderateScale, moderateScaleVertical } from '@/utils/responsiveSize';
+import {
+  isTablet,
+  moderateScale as baseModerateScale,
+  moderateScaleVertical as baseModerateScaleVertical,
+} from '@/utils/responsiveSize';
+import { RFValue } from 'react-native-responsive-fontsize';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useMemo } from 'react';
 import {
@@ -22,6 +27,16 @@ import { navigate, resetAndNavigate } from '@/utils/NavigationUtils';
 import { StackNav, TabNav } from '@/navigations/NavigationKeys';
 import { useNavigationState, useNavigation, DrawerActions } from '@react-navigation/native';
 import { DrawerContentComponentProps } from '@react-navigation/drawer';
+
+// The shared responsive helpers scale with the full screen, which makes the
+// drawer contents oversized on iPad. Use gentle, fixed sizing on tablets.
+const TABLET_FACTOR = 1.15;
+const moderateScale = (size: number) =>
+  isTablet ? size * TABLET_FACTOR : baseModerateScale(size);
+const moderateScaleVertical = (size: number) =>
+  isTablet ? size * TABLET_FACTOR : baseModerateScaleVertical(size);
+const drawerFont = (size: number) =>
+  isTablet ? size * TABLET_FACTOR : RFValue(size);
 
 function getActiveRouteName(state: any): string {
   if (!state || !state.routes) return TabNav.Home;
@@ -110,7 +125,8 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
               <CustomText
                 variant="h7"
                 fontFamily={Fonts.montserrat.regular}
-                style={styles.profileLinkText}>
+                style={styles.profileLinkText}
+                numberOfLine={1}>
                 {t('drawer.viewChangeProfile')}
               </CustomText>
               <View style={styles.profileLinkIcon}>
@@ -150,6 +166,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
               <CustomText
                 variant="h6"
                 fontFamily={active ? Fonts.montserrat.semiBold : Fonts.montserrat.medium}
+                numberOfLine={1}
                 style={
                   item.disabled
                     ? [styles.navLabel, styles.navLabelDisabled]
@@ -224,9 +241,11 @@ const styles = StyleSheet.create({
   },
   profileName: {
     color: Colors.white,
+    fontSize: drawerFont(14),
   },
   profileRole: {
     color: 'rgba(255,255,255,0.9)',
+    fontSize: drawerFont(12),
     // marginTop: moderateScaleVertical(2),
   },
   profileLink: {
@@ -238,6 +257,8 @@ const styles = StyleSheet.create({
   profileLinkText: {
     color: Colors.white,
     opacity: 0.95,
+    fontSize: drawerFont(12),
+    flexShrink: 1,
   },
   profileLinkIcon: {
     width: moderateScale(22),
@@ -285,6 +306,7 @@ const styles = StyleSheet.create({
   navLabel: {
     flex: 1,
     color: Colors.black,
+    fontSize: drawerFont(14),
   },
   navLabelDisabled: {
     color: Colors.muted,
@@ -301,5 +323,6 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     color: Colors.black,
+    fontSize: drawerFont(14),
   },
 });

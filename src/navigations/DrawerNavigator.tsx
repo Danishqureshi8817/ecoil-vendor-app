@@ -1,8 +1,9 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import React from 'react';
+import { useWindowDimensions } from 'react-native';
 import MainScreen from './MainScreen';
 import CustomDrawerContent from './CustomDrawerContent';
-import { width } from '@/utils/responsiveSize';
+import { isTablet } from '@/utils/responsiveSize';
 import { StackNav } from './NavigationKeys';
 import PaymentDetailsScreen from '@/screens/PaymentDetailsScreen';
 import AgreementScreen from '@/screens/AgreementScreen';
@@ -23,16 +24,25 @@ import WasteRequestsScreen from '@/screens/WasteRequestsScreen';
 import CreateWasteRequestScreen from '@/screens/CreateWasteRequestScreen';
 
 const Drawer = createDrawerNavigator();
-const DRAWER_WIDTH = Math.min(width * 0.75, 320);
+function getDrawerWidth(windowWidth: number): number {
+  if (isTablet) {
+    // Tablets: keep a comfortable sidebar width without exceeding the window.
+    return Math.round(Math.min(400, Math.max(340, windowWidth * 0.4), windowWidth * 0.8));
+  }
+  return Math.min(windowWidth * 0.75, 320);
+}
 
 export default function DrawerNavigator() {
+  const { width: windowWidth } = useWindowDimensions();
+  const drawerWidth = getDrawerWidth(windowWidth);
+
   return (
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
         headerShown: false,
         drawerStyle: {
-          width: DRAWER_WIDTH,
+          width: drawerWidth,
         },
       }}
     >

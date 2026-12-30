@@ -12,4 +12,16 @@ const moderateScale = (size: number, factor = 0.5): number =>
 const moderateScaleVertical = (size: number, factor = 0.5): number =>
   size + (verticalScale(size) - size) * factor;
 
-export {scale, verticalScale, moderateScale, moderateScaleVertical, width, height};
+const isTablet =
+  (Platform.OS === 'ios' && Platform.isPad) ||
+  Math.min(width, height) >= 600;
+
+export {
+  scale,
+  verticalScale,
+  moderateScale,
+  moderateScaleVertical,
+  width,
+  height,
+  isTablet,
+};
